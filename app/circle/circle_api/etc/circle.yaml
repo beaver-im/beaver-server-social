@@ -1,0 +1,32 @@
+Name: circle_api
+Host: 0.0.0.0
+Port: 22100
+Mysql:
+  DataSource: root:123456@tcp(127.0.0.1:3306)/beaver_circle?charset=utf8mb4&parseTime=True&loc=Local
+Redis:
+  Addr: 127.0.0.1:6379
+  Password: '123456'
+  Db: 0
+Log:
+  Encoding: json
+  TimeFormat: 2006-01-02T15:04:05
+  Stat: false
+Etcd: 127.0.0.1:2379
+Domain: http://192.168.3.4:20800
+# A 主体核心能力 S2S 出站端点（datasync_api），调用户/会话能力用；凭据与对端 S2S.Clients 成对。
+Server:
+  BaseURL: http://127.0.0.1:21700
+  ClientID: beaver-social
+  ClientSecret: s2s-dev-secret
+RocketMQ:
+  Addr: 127.0.0.1:9876
+# S2S 服务间调用入站凭据：beaver-server（A 主体）用 client_id/client_secret 换 Bearer 后调 /internal/Circle.*
+# dev 占位，生产用 ${VAR} 注入；Secret 与 Clients 任一缺失，circle_api 启动即 panic（fail-closed）。
+S2S:
+  Secret: s2s-dev-secret
+  Clients:
+    beaver-server:
+      ClientID: beaver-server
+      ClientSecret: s2s-dev-secret
+      Scopes: []
+      Enabled: true
