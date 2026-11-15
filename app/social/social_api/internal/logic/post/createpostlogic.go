@@ -22,12 +22,14 @@
 package post
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 	"unicode/utf8"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -53,7 +55,7 @@ func NewCreatePostLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Create
 
 func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.CreatePostRes, err error) {
 	var member social_models.CircleMemberModel
-	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&member).Error; err != nil {
+	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&member).Error; err != nil {
 		return nil, fmt.Errorf("请先加入圈子再发帖")
 	}
 
@@ -70,12 +72,12 @@ func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.Crea
 	post := social_models.CirclePostModel{
 		PostID:   postID,
 		CircleID: req.CircleID,
-		UserID:   req.UserID,
+		UserID:   identity.UserID(l.ctx),
 		Content:  req.Content,
 		Files:    files,
 	}
 	if err = l.svcCtx.DB.Create(&post).Error; err != nil {
-		l.logger.Error(model.LogMsg{Text: "发布帖子失败", Data: map[string]any{"circleId": req.CircleID, "userId": req.UserID, "err": err.Error()}})
+		l.logger.Error(model.LogMsg{Text: "发布帖子失败", Data: map[string]any{"circleId": req.CircleID, "userId": identity.UserID(l.ctx), "err": err.Error()}})
 		return nil, fmt.Errorf("发布帖子失败: %v", err)
 	}
 
@@ -100,25 +102,25 @@ func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.Crea
 		ConversationId: conversationID,
 		MessageType:    1,
 		Content:        preview,
-		RelatedUserId:  req.UserID,
-		ReadUserIds:    []string{req.UserID},
+		RelatedUserId:  identity.UserID(l.ctx),
+		ReadUserIds:    []string{identity.UserID(l.ctx)},
 	})
 
 	userName, avatar := "", ""
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: []string{req.UserID}})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: []string{identity.UserID(l.ctx)}})
 	if userResp != nil {
-		if info := userResp.UserInfo[req.UserID]; info != nil {
+		if info := userResp.UserInfo[identity.UserID(l.ctx)]; info != nil {
 			userName = info.NickName
 			avatar = info.Avatar
 		}
 	}
 
-	l.logger.Info(model.LogMsg{Text: "发布帖子成功", Data: map[string]interface{}{"postId": postID, "circleId": req.CircleID, "userId": req.UserID}})
+	l.logger.Info(model.LogMsg{Text: "发布帖子成功", Data: map[string]interface{}{"postId": postID, "circleId": req.CircleID, "userId": identity.UserID(l.ctx)}})
 
 	return &types.CreatePostRes{
 		PostID:    postID,
 		CircleID:  req.CircleID,
-		UserID:    req.UserID,
+		UserID:    identity.UserID(l.ctx),
 		UserName:  userName,
 		Avatar:    avatar,
 		Content:   req.Content,

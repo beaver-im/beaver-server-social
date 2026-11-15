@@ -22,10 +22,12 @@
 package circle
 
 import (
+	"beaver/common/identity"
 	"context"
 	"time"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -72,7 +74,7 @@ func (l *ResolveCircleInviteLogic) ResolveCircleInvite(req *types.ResolveCircleI
 
 	alreadyJoined := false
 	var member social_models.CircleMemberModel
-	if l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", invite.CircleID, req.UserID).First(&member).Error == nil {
+	if l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", invite.CircleID, identity.UserID(l.ctx)).First(&member).Error == nil {
 		alreadyJoined = true
 	}
 

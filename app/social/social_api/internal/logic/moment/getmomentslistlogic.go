@@ -22,12 +22,14 @@
 package moment
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 	"strings"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -54,20 +56,20 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 		if err != nil {
 			l.logger.Error(model.LogMsg{
 				Text: "获取动态列表失败",
-				Data: map[string]any{"userId": req.UserID, "err": err.Error()},
+				Data: map[string]any{"userId": identity.UserID(l.ctx), "err": err.Error()},
 			})
 		}
 	}()
 	// 获取好友列表
 	friendResp, err := server.GetFriendIds(l.ctx, nil, &servertype.GetFriendIdsRequest{
-		UserID: req.UserID,
+		UserID: identity.UserID(l.ctx),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to get friends: %v", err)
 	}
 
 	// 将自己的ID添加到好友列表中
-	friendIds := append(friendResp.FriendIds, req.UserID)
+	friendIds := append(friendResp.FriendIds, identity.UserID(l.ctx))
 
 	// 分页参数计算
 	page := req.Page
@@ -85,7 +87,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	var moments []social_models.MomentModel
 	if err := l.svcCtx.MomentDB.Where(
 		"user_id IN (?) AND is_deleted = false AND (user_id = ? OR visibility IN (0, 1))",
-		friendIds, req.UserID,
+		friendIds, identity.UserID(l.ctx),
 	).Order("created_at DESC").Offset(offset).Limit(limit).Find(&moments).Error; err != nil {
 		return nil, err
 	}
@@ -94,7 +96,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	var count int64
 	if err := l.svcCtx.MomentDB.Model(&social_models.MomentModel{}).
 		Where("user_id IN (?) AND is_deleted = false AND (user_id = ? OR visibility IN (0, 1))",
-			friendIds, req.UserID).
+			friendIds, identity.UserID(l.ctx)).
 		Count(&count).Error; err != nil {
 		return nil, err
 	}
@@ -103,7 +105,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	filtered := moments[:0]
 	for _, m := range moments {
 		// 自己的动态始终可见
-		if m.UserID == req.UserID {
+		if m.UserID == identity.UserID(l.ctx) {
 			filtered = append(filtered, m)
 			continue
 		}
@@ -112,7 +114,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 		if m.BlockList != "" {
 			blocked := false
 			for _, uid := range strings.Split(m.BlockList, ",") {
-				if uid == req.UserID {
+				if uid == identity.UserID(l.ctx) {
 					blocked = true
 					break
 				}
@@ -129,7 +131,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 			}
 			allowed := false
 			for _, uid := range strings.Split(m.AllowList, ",") {
-				if uid == req.UserID {
+				if uid == identity.UserID(l.ctx) {
 					allowed = true
 					break
 				}
@@ -206,7 +208,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 			MomentID string
 		}
 		l.svcCtx.MomentDB.Model(&social_models.MomentLikeModel{}).
-			Where("moment_id IN (?) AND user_id = ? AND is_deleted = false", momentIDs, req.UserID).
+			Where("moment_id IN (?) AND user_id = ? AND is_deleted = false", momentIDs, identity.UserID(l.ctx)).
 			Select("moment_id").
 			Scan(&liked)
 		for _, item := range liked {

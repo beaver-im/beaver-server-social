@@ -22,10 +22,12 @@
 package circle
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -50,7 +52,7 @@ func NewGetJoinRequestListLogic(ctx context.Context, svcCtx *svc.ServiceContext)
 func (l *GetJoinRequestListLogic) GetJoinRequestList(req *types.GetJoinRequestListReq) (resp *types.GetJoinRequestListRes, err error) {
 	// 权限校验
 	var operator social_models.CircleMemberModel
-	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&operator).Error; err != nil {
+	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&operator).Error; err != nil {
 		return nil, fmt.Errorf("无权限")
 	}
 	if operator.Role > 2 {

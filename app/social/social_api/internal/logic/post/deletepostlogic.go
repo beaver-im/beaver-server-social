@@ -22,11 +22,13 @@
 package post
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -53,9 +55,9 @@ func (l *DeletePostLogic) DeletePost(req *types.DeletePostReq) (resp *types.Dele
 	}
 
 	// 发帖人可删除，圈主/管理员也可删除
-	if p.UserID != req.UserID {
+	if p.UserID != identity.UserID(l.ctx) {
 		var member social_models.CircleMemberModel
-		if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", p.CircleID, req.UserID).First(&member).Error; err != nil {
+		if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", p.CircleID, identity.UserID(l.ctx)).First(&member).Error; err != nil {
 			return nil, fmt.Errorf("无权限删除")
 		}
 		if member.Role > 2 {
@@ -68,7 +70,7 @@ func (l *DeletePostLogic) DeletePost(req *types.DeletePostReq) (resp *types.Dele
 		return nil, fmt.Errorf("删除帖子失败: %v", err)
 	}
 
-	l.logger.Info(model.LogMsg{Text: "删除帖子成功", Data: map[string]interface{}{"postId": req.PostID, "userId": req.UserID}})
+	l.logger.Info(model.LogMsg{Text: "删除帖子成功", Data: map[string]interface{}{"postId": req.PostID, "userId": identity.UserID(l.ctx)}})
 
 	return &types.DeletePostRes{}, nil
 }

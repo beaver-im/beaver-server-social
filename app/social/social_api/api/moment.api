@@ -7,7 +7,6 @@ type (
 		Type    uint32 `json:"type"` // 文件类型：2=图片 3=视频 8=音频 4=文件 (与MsgType枚举保持一致)
 	}
 	CreateMomentReq {
-		UserID     string           `header:"Beaver-User-Id"` // 用户ID
 		Content    string           `json:"content"` // 动态内容
 		Files      []CreateFileInfo `json:"files"` // 文件信息列表
 		Visibility int64            `json:"visibility,optional"` // 可见性：0=所有人（默认）1=仅好友 2=仅自己
@@ -37,7 +36,6 @@ type (
 // 创建评论接口类型
 type (
 	CreateMomentCommentReq {
-		UserID           string `header:"Beaver-User-Id"` // 用户ID
 		MomentID         string `json:"momentId"` // 动态ID
 		Content          string `json:"content"` // 评论内容
 		ParentId         string `json:"parentId,optional"` // 父评论ID，空表示对动态的一级评论
@@ -59,7 +57,6 @@ type (
 // 获取动态列表接口类型
 type (
 	GetMomentsReq {
-		UserID string `header:"Beaver-User-Id"` // 用户ID
 		Page   int    `json:"page"` // 页码
 		Limit  int    `json:"limit"` // 每页数量
 	}
@@ -109,7 +106,6 @@ type (
 // 获取动态详情接口类型
 type (
 	GetMomentDetailReq {
-		UserID   string `header:"Beaver-User-Id"` // 用户ID
 		MomentID string `json:"momentId"` // 动态ID
 	}
 	GetMomentDetailFileInfo {
@@ -155,7 +151,6 @@ type (
 // 获取动态评论列表接口类型
 type (
 	GetMomentCommentsReq {
-		UserID   string `header:"Beaver-User-Id"` // 用户ID
 		MomentID string `json:"momentId"` // 动态ID
 		ParentId string `json:"parentId,optional"` // 可选：顶层评论ID，查询其子回复
 		Page     int    `json:"page"` // 页码
@@ -183,7 +178,6 @@ type (
 // 获取动态点赞列表接口类型
 type (
 	GetMomentLikesReq {
-		UserID   string `header:"Beaver-User-Id"` // 用户ID
 		MomentID string `json:"momentId"` // 动态ID
 		Page     int    `json:"page"` // 页码
 		Limit    int    `json:"limit"` // 每页数量
@@ -204,7 +198,6 @@ type (
 // 点赞接口类型
 type (
 	LikeMomentReq {
-		UserID   string `header:"Beaver-User-Id"` // 用户ID
 		MomentID string `json:"momentId"` // 动态ID
 		Status   bool   `json:"status"` // 点赞状态 true: 点赞 false: 取消点赞
 	}
@@ -214,14 +207,17 @@ type (
 // 删除动态接口类型
 type (
 	DeleteMomentReq {
-		UserID   string `header:"Beaver-User-Id"` // 用户ID
 		MomentID string `form:"momentId"` // 动态ID
 	}
 	DeleteMomentRes  {}
 )
 
 // 定义朋友圈服务
-service moment {
+@server (
+	group: moment
+	jwt: Auth
+)
+service social {
 	@doc "创建动态的接口"
 	@handler CreateMoment
 	post /api/moment/v1/create (CreateMomentReq) returns (CreateMomentRes)

@@ -22,11 +22,13 @@
 package moment
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -49,7 +51,7 @@ func NewDeleteMomentLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Dele
 func (l *DeleteMomentLogic) DeleteMoment(req *types.DeleteMomentReq) (resp *types.DeleteMomentRes, err error) {
 	// 检查动态是否存在以及用户是否有权限删除该动态
 	var moment social_models.MomentModel
-	if err := l.svcCtx.MomentDB.Where("id = ? AND user_id = ?", req.MomentID, req.UserID).First(&moment).Error; err != nil {
+	if err := l.svcCtx.MomentDB.Where("id = ? AND user_id = ?", req.MomentID, identity.UserID(l.ctx)).First(&moment).Error; err != nil {
 		return nil, fmt.Errorf("删除失败")
 	}
 
@@ -63,7 +65,7 @@ func (l *DeleteMomentLogic) DeleteMoment(req *types.DeleteMomentReq) (resp *type
 		Text: "朋友圈删除成功",
 		Data: map[string]interface{}{
 			"momentId": req.MomentID,
-			"userId":   req.UserID,
+			"userId":   identity.UserID(l.ctx),
 		},
 	})
 	return resp, nil

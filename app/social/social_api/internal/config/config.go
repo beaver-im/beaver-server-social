@@ -30,6 +30,10 @@ import (
 // Config social_api 单进程配置：按域分库，circle 与 moment 各一个数据源。
 type Config struct {
 	rest.RestConf
+	Auth struct {
+		AccessSecret string
+		AccessExpire int
+	}
 	Mysql struct {
 		DataSource string
 	}

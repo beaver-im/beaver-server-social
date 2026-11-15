@@ -3,7 +3,6 @@ syntax = "v1"
 // 发布评论接口类型
 type (
 	CreateCommentReq {
-		UserID           string `header:"Beaver-User-Id"` // 用户ID
 		PostID           string `json:"postId"` // 帖子ID
 		Content          string `json:"content"` // 评论内容
 		ParentID         string `json:"parentId,optional"` // 父评论ID，空表示一级评论
@@ -26,7 +25,6 @@ type (
 // 获取帖子评论列表接口类型
 type (
 	GetCommentListReq {
-		UserID   string `header:"Beaver-User-Id"` // 用户ID
 		PostID   string `form:"postId"` // 帖子ID
 		ParentID string `form:"parentId,optional"` // 父评论ID，查询其子回复
 		Page     int    `form:"page"` // 页码
@@ -54,7 +52,6 @@ type (
 // 删除评论接口类型
 type (
 	DeleteCommentReq {
-		UserID    string `header:"Beaver-User-Id"` // 用户ID
 		CommentID string `form:"commentId"` // 评论ID
 	}
 	DeleteCommentRes {}
@@ -62,8 +59,9 @@ type (
 
 @server (
 	group: comment
+	jwt: Auth
 )
-service circle {
+service social {
 	@doc "发布评论"
 	@handler CreateComment
 	post /api/circle/v1/comment/create (CreateCommentReq) returns (CreateCommentRes)

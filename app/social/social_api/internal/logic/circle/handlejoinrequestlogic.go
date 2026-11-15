@@ -22,6 +22,7 @@
 package circle
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
@@ -30,6 +31,7 @@ import (
 	"beaver/common/wsEnum/wsTypeConst"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -59,7 +61,7 @@ func (l *HandleJoinRequestLogic) HandleJoinRequest(req *types.HandleJoinRequestR
 	}
 
 	var operator social_models.CircleMemberModel
-	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", joinReq.CircleID, req.UserID).First(&operator).Error; err != nil {
+	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", joinReq.CircleID, identity.UserID(l.ctx)).First(&operator).Error; err != nil {
 		return nil, fmt.Errorf("无权限")
 	}
 	if operator.Role > 2 {
@@ -99,7 +101,7 @@ func (l *HandleJoinRequestLogic) HandleJoinRequest(req *types.HandleJoinRequestR
 			payload := map[string]interface{}{
 				"command":  wsCommandConst.CIRCLE_OPERATION,
 				"type":     wsTypeConst.CircleReceive,
-				"senderId": req.UserID,
+				"senderId": identity.UserID(l.ctx),
 				"targetId": joinReq.UserID,
 				"body": map[string]interface{}{
 					"tables": []map[string]interface{}{

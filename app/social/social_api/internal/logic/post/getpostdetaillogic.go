@@ -22,10 +22,12 @@
 package post
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -66,7 +68,7 @@ func (l *GetPostDetailLogic) GetPostDetail(req *types.GetPostDetailReq) (resp *t
 	// 是否点赞
 	isLiked := false
 	var like social_models.CircleLikeModel
-	if l.svcCtx.DB.Where("post_id = ? AND user_id = ?", req.PostID, req.UserID).First(&like).Error == nil {
+	if l.svcCtx.DB.Where("post_id = ? AND user_id = ?", req.PostID, identity.UserID(l.ctx)).First(&like).Error == nil {
 		isLiked = true
 	}
 

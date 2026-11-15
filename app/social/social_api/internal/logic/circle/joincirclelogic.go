@@ -22,6 +22,7 @@
 package circle
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 	"time"
@@ -31,6 +32,7 @@ import (
 	"beaver/common/wsEnum/wsTypeConst"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -87,19 +89,19 @@ func (l *JoinCircleLogic) JoinCircle(req *types.JoinCircleReq) (resp *types.Join
 	}
 
 	var existing social_models.CircleMemberModel
-	if l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", circleID, req.UserID).First(&existing).Error == nil {
+	if l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", circleID, identity.UserID(l.ctx)).First(&existing).Error == nil {
 		return &types.JoinCircleRes{Status: 1, CircleID: circleID}, nil
 	}
 
 	if circle.JoinType == 1 {
 		joinReq := social_models.CircleJoinRequestModel{
 			CircleID: circleID,
-			UserID:   req.UserID,
+			UserID:   identity.UserID(l.ctx),
 			Status:   0,
 			Reason:   req.Reason,
 		}
 		if err = l.svcCtx.DB.Create(&joinReq).Error; err != nil {
-			l.logger.Error(model.LogMsg{Text: "提交圈子申请失败", Data: map[string]any{"circleId": circleID, "userId": req.UserID, "err": err.Error()}})
+			l.logger.Error(model.LogMsg{Text: "提交圈子申请失败", Data: map[string]any{"circleId": circleID, "userId": identity.UserID(l.ctx), "err": err.Error()}})
 			return nil, fmt.Errorf("提交申请失败: %v", err)
 		}
 		l.bumpInviteUse(invite)
@@ -108,11 +110,11 @@ func (l *JoinCircleLogic) JoinCircle(req *types.JoinCircleReq) (resp *types.Join
 
 	member := social_models.CircleMemberModel{
 		CircleID: circleID,
-		UserID:   req.UserID,
+		UserID:   identity.UserID(l.ctx),
 		Role:     3,
 	}
 	if err = l.svcCtx.DB.Create(&member).Error; err != nil {
-		l.logger.Error(model.LogMsg{Text: "加入圈子失败", Data: map[string]any{"circleId": circleID, "userId": req.UserID, "err": err.Error()}})
+		l.logger.Error(model.LogMsg{Text: "加入圈子失败", Data: map[string]any{"circleId": circleID, "userId": identity.UserID(l.ctx), "err": err.Error()}})
 		return nil, fmt.Errorf("加入圈子失败: %v", err)
 	}
 
@@ -129,13 +131,13 @@ func (l *JoinCircleLogic) JoinCircle(req *types.JoinCircleReq) (resp *types.Join
 		server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
 			ConversationId: conversationID,
 			Type:           3,
-			UserIds:        []string{req.UserID},
+			UserIds:        []string{identity.UserID(l.ctx)},
 		})
 		payload := map[string]interface{}{
 			"command":  wsCommandConst.CIRCLE_OPERATION,
 			"type":     wsTypeConst.CircleReceive,
-			"senderId": req.UserID,
-			"targetId": req.UserID,
+			"senderId": identity.UserID(l.ctx),
+			"targetId": identity.UserID(l.ctx),
 			"body": map[string]interface{}{
 				"tables": []map[string]interface{}{
 					{
@@ -156,7 +158,7 @@ func (l *JoinCircleLogic) JoinCircle(req *types.JoinCircleReq) (resp *types.Join
 		}
 	}()
 
-	l.logger.Info(model.LogMsg{Text: "加入圈子成功", Data: map[string]interface{}{"circleId": circleID, "userId": req.UserID}})
+	l.logger.Info(model.LogMsg{Text: "加入圈子成功", Data: map[string]interface{}{"circleId": circleID, "userId": identity.UserID(l.ctx)}})
 
 	return &types.JoinCircleRes{Status: 1, CircleID: circleID}, nil
 }

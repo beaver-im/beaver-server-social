@@ -22,11 +22,13 @@
 package post
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -53,26 +55,26 @@ func (l *LikePostLogic) LikePost(req *types.LikePostReq) (resp *types.LikePostRe
 	}
 
 	var like social_models.CircleLikeModel
-	exists := l.svcCtx.DB.Where("post_id = ? AND user_id = ?", req.PostID, req.UserID).First(&like).Error == nil
+	exists := l.svcCtx.DB.Where("post_id = ? AND user_id = ?", req.PostID, identity.UserID(l.ctx)).First(&like).Error == nil
 
 	if req.Status && !exists {
 		newLike := social_models.CircleLikeModel{
 			PostID:   req.PostID,
-			UserID:   req.UserID,
+			UserID:   identity.UserID(l.ctx),
 			CircleID: p.CircleID,
 		}
 		if err = l.svcCtx.DB.Create(&newLike).Error; err != nil {
-			l.logger.Error(model.LogMsg{Text: "点赞失败", Data: map[string]any{"postId": req.PostID, "userId": req.UserID, "err": err.Error()}})
+			l.logger.Error(model.LogMsg{Text: "点赞失败", Data: map[string]any{"postId": req.PostID, "userId": identity.UserID(l.ctx), "err": err.Error()}})
 			return nil, fmt.Errorf("点赞失败: %v", err)
 		}
 	} else if !req.Status && exists {
 		if err = l.svcCtx.DB.Delete(&like).Error; err != nil {
-			l.logger.Error(model.LogMsg{Text: "取消点赞失败", Data: map[string]any{"postId": req.PostID, "userId": req.UserID, "err": err.Error()}})
+			l.logger.Error(model.LogMsg{Text: "取消点赞失败", Data: map[string]any{"postId": req.PostID, "userId": identity.UserID(l.ctx), "err": err.Error()}})
 			return nil, fmt.Errorf("取消点赞失败: %v", err)
 		}
 	}
 
-	l.logger.Info(model.LogMsg{Text: "点赞操作成功", Data: map[string]interface{}{"postId": req.PostID, "userId": req.UserID, "status": req.Status}})
+	l.logger.Info(model.LogMsg{Text: "点赞操作成功", Data: map[string]interface{}{"postId": req.PostID, "userId": identity.UserID(l.ctx), "status": req.Status}})
 
 	return &types.LikePostRes{}, nil
 }

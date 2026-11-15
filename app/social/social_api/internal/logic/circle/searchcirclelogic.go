@@ -22,9 +22,11 @@
 package circle
 
 import (
+	"beaver/common/identity"
 	"context"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -68,7 +70,7 @@ func (l *SearchCircleLogic) SearchCircle(req *types.SearchCircleReq) (resp *type
 		circleIDs = append(circleIDs, c.CircleID)
 	}
 	var members []social_models.CircleMemberModel
-	l.svcCtx.DB.Where("circle_id IN ? AND user_id = ?", circleIDs, req.UserID).Find(&members)
+	l.svcCtx.DB.Where("circle_id IN ? AND user_id = ?", circleIDs, identity.UserID(l.ctx)).Find(&members)
 	roleMap := make(map[string]int8)
 	for _, m := range members {
 		roleMap[m.CircleID] = m.Role

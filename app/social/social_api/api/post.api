@@ -7,7 +7,6 @@ type (
 		Type    uint32 `json:"type"` // 文件类型：2=图片 3=视频 4=文件
 	}
 	CreatePostReq {
-		UserID   string               `header:"Beaver-User-Id"` // 用户ID
 		CircleID string               `json:"circleId"` // 圈子ID
 		Content  string               `json:"content"` // 帖子内容
 		Files    []CreatePostFileInfo `json:"files,optional"` // 附件列表
@@ -26,7 +25,6 @@ type (
 // 获取圈子帖子列表接口类型
 type (
 	GetPostListReq {
-		UserID   string `header:"Beaver-User-Id"` // 用户ID
 		CircleID string `form:"circleId"` // 圈子ID
 		Page     int    `form:"page"` // 页码
 		Limit    int    `form:"limit"` // 每页数量
@@ -66,7 +64,6 @@ type (
 // 获取帖子详情接口类型
 type (
 	GetPostDetailReq {
-		UserID string `header:"Beaver-User-Id"` // 用户ID
 		PostID string `form:"postId"` // 帖子ID
 	}
 	GetPostDetailFileInfo {
@@ -112,7 +109,6 @@ type (
 // 删除帖子接口类型
 type (
 	DeletePostReq {
-		UserID string `header:"Beaver-User-Id"` // 用户ID
 		PostID string `form:"postId"` // 帖子ID
 	}
 	DeletePostRes {}
@@ -121,7 +117,6 @@ type (
 // 点赞帖子接口类型
 type (
 	LikePostReq {
-		UserID string `header:"Beaver-User-Id"` // 用户ID
 		PostID string `json:"postId"` // 帖子ID
 		Status bool   `json:"status"` // 点赞状态：true=点赞 false=取消点赞
 	}
@@ -131,7 +126,6 @@ type (
 // 获取帖子点赞列表接口类型
 type (
 	GetPostLikesReq {
-		UserID string `header:"Beaver-User-Id"` // 用户ID
 		PostID string `form:"postId"` // 帖子ID
 		Page   int    `form:"page"` // 页码
 		Limit  int    `form:"limit"` // 每页数量
@@ -150,8 +144,9 @@ type (
 
 @server (
 	group: post
+	jwt: Auth
 )
-service circle {
+service social {
 	@doc "发布帖子"
 	@handler CreatePost
 	post /api/circle/v1/post/create (CreatePostReq) returns (CreatePostRes)

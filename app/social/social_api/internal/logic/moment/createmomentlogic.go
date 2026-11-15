@@ -22,6 +22,7 @@
 package moment
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 	"strings"
@@ -29,6 +30,7 @@ import (
 	"beaver/common/models/ctype"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -56,7 +58,7 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 	// 构造MomentModel实例
 	momentID := uuid.New().String()
 	moment := social_models.MomentModel{
-		UserID:     req.UserID,
+		UserID:     identity.UserID(l.ctx),
 		Content:    req.Content,
 		MomentID:   momentID,
 		Files:      convertFiles(req.Files),
@@ -73,12 +75,12 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 	userName := ""
 	avatar := ""
 	userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
-		UserIdList: []string{req.UserID},
+		UserIdList: []string{identity.UserID(l.ctx)},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user info: %v", err)
 	}
-	if info := userResp.UserInfo[req.UserID]; info != nil {
+	if info := userResp.UserInfo[identity.UserID(l.ctx)]; info != nil {
 		userName = info.NickName
 		avatar = info.Avatar
 	}
@@ -86,7 +88,7 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 	// 构造响应数据
 	resp = &types.CreateMomentRes{
 		Id:           momentID,
-		UserID:       req.UserID,
+		UserID:       identity.UserID(l.ctx),
 		UserName:     userName,
 		Avatar:       avatar,
 		Content:      moment.Content,
@@ -103,7 +105,7 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 		Text: "朋友圈发布成功",
 		Data: map[string]interface{}{
 			"momentId": momentID,
-			"userId":   req.UserID,
+			"userId":   identity.UserID(l.ctx),
 		},
 	})
 

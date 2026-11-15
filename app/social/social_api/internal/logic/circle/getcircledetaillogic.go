@@ -22,11 +22,13 @@
 package circle
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 	"strings"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -54,7 +56,7 @@ func (l *GetCircleDetailLogic) GetCircleDetail(req *types.GetCircleDetailReq) (r
 
 	role := int8(0)
 	var member social_models.CircleMemberModel
-	if l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&member).Error == nil {
+	if l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&member).Error == nil {
 		role = member.Role
 	}
 

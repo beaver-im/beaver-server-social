@@ -1,4 +1,5 @@
 import "api/circle.api"
+import "api/moment.api"
 import "api/post.api"
 import "api/comment.api"
 

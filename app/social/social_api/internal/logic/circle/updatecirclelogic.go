@@ -22,11 +22,13 @@
 package circle
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -49,7 +51,7 @@ func NewUpdateCircleLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Upda
 func (l *UpdateCircleLogic) UpdateCircle(req *types.UpdateCircleReq) (resp *types.UpdateCircleRes, err error) {
 	// 权限校验：必须是圈主或管理员
 	var member social_models.CircleMemberModel
-	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&member).Error; err != nil {
+	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&member).Error; err != nil {
 		return nil, fmt.Errorf("无权限")
 	}
 	if member.Role > 2 {
@@ -82,7 +84,7 @@ func (l *UpdateCircleLogic) UpdateCircle(req *types.UpdateCircleReq) (resp *type
 		return nil, fmt.Errorf("更新圈子失败: %v", err)
 	}
 
-	l.logger.Info(model.LogMsg{Text: "更新圈子成功", Data: map[string]interface{}{"circleId": req.CircleID, "userId": req.UserID}})
+	l.logger.Info(model.LogMsg{Text: "更新圈子成功", Data: map[string]interface{}{"circleId": req.CircleID, "userId": identity.UserID(l.ctx)}})
 
 	return &types.UpdateCircleRes{}, nil
 }

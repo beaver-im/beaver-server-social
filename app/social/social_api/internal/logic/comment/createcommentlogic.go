@@ -22,11 +22,13 @@
 package comment
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -70,26 +72,26 @@ func (l *CreateCommentLogic) CreateComment(req *types.CreateCommentReq) (resp *t
 		CommentID:        commentID,
 		PostID:           req.PostID,
 		CircleID:         p.CircleID,
-		UserID:           req.UserID,
+		UserID:           identity.UserID(l.ctx),
 		Content:          req.Content,
 		ParentID:         req.ParentID,
 		ReplyToCommentID: req.ReplyToCommentID,
 		ReplyToUserID:    replyToUserID,
 	}
 	if err = l.svcCtx.DB.Create(&c).Error; err != nil {
-		l.logger.Error(model.LogMsg{Text: "发布评论失败", Data: map[string]any{"postID": req.PostID, "userId": req.UserID, "err": err.Error()}})
+		l.logger.Error(model.LogMsg{Text: "发布评论失败", Data: map[string]any{"postID": req.PostID, "userId": identity.UserID(l.ctx), "err": err.Error()}})
 		return nil, fmt.Errorf("发布评论失败: %v", err)
 	}
 
 	// 拉用户信息
 	userName, avatar, replyToUserName := "", "", ""
-	queryIDs := []string{req.UserID}
+	queryIDs := []string{identity.UserID(l.ctx)}
 	if replyToUserID != "" {
 		queryIDs = append(queryIDs, replyToUserID)
 	}
 	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: queryIDs})
 	if userResp != nil {
-		if info := userResp.UserInfo[req.UserID]; info != nil {
+		if info := userResp.UserInfo[identity.UserID(l.ctx)]; info != nil {
 			userName = info.NickName
 			avatar = info.Avatar
 		}
@@ -100,12 +102,12 @@ func (l *CreateCommentLogic) CreateComment(req *types.CreateCommentReq) (resp *t
 		}
 	}
 
-	l.logger.Info(model.LogMsg{Text: "发布评论成功", Data: map[string]interface{}{"commentId": commentID, "postID": req.PostID, "userId": req.UserID}})
+	l.logger.Info(model.LogMsg{Text: "发布评论成功", Data: map[string]interface{}{"commentId": commentID, "postID": req.PostID, "userId": identity.UserID(l.ctx)}})
 
 	return &types.CreateCommentRes{
 		CommentID:        commentID,
 		PostID:           req.PostID,
-		UserID:           req.UserID,
+		UserID:           identity.UserID(l.ctx),
 		UserName:         userName,
 		Avatar:           avatar,
 		Content:          req.Content,

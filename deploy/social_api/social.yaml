@@ -14,6 +14,9 @@ Log:
   TimeFormat: 2006-01-02T15:04:05
   Stat: false
 Etcd: 127.0.0.1:2379
+Auth:
+  AccessSecret: f81d1b2d8f69a503d848a2ad0b9908186bc435d36cf5a885c33491b51613240f38ff672700d60ffdf19466cc9a687620
+  AccessExpire: 3600
 Domain: http://192.168.3.4:20800
 # RemoteProxy 是唯一的出站注册表：Beaver = A 主体 beaver-server 整体（唯一入口 gateway_api），
 # 其它团队各是独立的产品整体、并列登记；禁止把 A 主体按域拆成多个 BaseURL。

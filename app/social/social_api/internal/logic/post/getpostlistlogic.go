@@ -22,9 +22,11 @@
 package post
 
 import (
+	"beaver/common/identity"
 	"context"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -72,7 +74,7 @@ func (l *GetPostListLogic) GetPostList(req *types.GetPostListReq) (resp *types.G
 	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: userIDs})
 
 	var likes []social_models.CircleLikeModel
-	l.svcCtx.DB.Where("post_id IN ? AND user_id = ?", postIDs, req.UserID).Find(&likes)
+	l.svcCtx.DB.Where("post_id IN ? AND user_id = ?", postIDs, identity.UserID(l.ctx)).Find(&likes)
 	likedMap := make(map[string]bool)
 	for _, lk := range likes {
 		likedMap[lk.PostID] = true

@@ -22,11 +22,13 @@
 package comment
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -53,9 +55,9 @@ func (l *DeleteCommentLogic) DeleteComment(req *types.DeleteCommentReq) (resp *t
 	}
 
 	// 评论人可删，圈主/管理员也可删
-	if c.UserID != req.UserID {
+	if c.UserID != identity.UserID(l.ctx) {
 		var member social_models.CircleMemberModel
-		if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", c.CircleID, req.UserID).First(&member).Error; err != nil {
+		if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", c.CircleID, identity.UserID(l.ctx)).First(&member).Error; err != nil {
 			return nil, fmt.Errorf("无权限删除")
 		}
 		if member.Role > 2 {
@@ -68,7 +70,7 @@ func (l *DeleteCommentLogic) DeleteComment(req *types.DeleteCommentReq) (resp *t
 		return nil, fmt.Errorf("删除评论失败: %v", err)
 	}
 
-	l.logger.Info(model.LogMsg{Text: "删除评论成功", Data: map[string]interface{}{"commentId": req.CommentID, "userId": req.UserID}})
+	l.logger.Info(model.LogMsg{Text: "删除评论成功", Data: map[string]interface{}{"commentId": req.CommentID, "userId": identity.UserID(l.ctx)}})
 
 	return &types.DeleteCommentRes{}, nil
 }

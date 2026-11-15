@@ -22,11 +22,13 @@
 package circle
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -52,7 +54,7 @@ func (l *RemoveCircleMembersLogic) RemoveCircleMembers(req *types.RemoveCircleMe
 	}
 
 	var operator social_models.CircleMemberModel
-	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&operator).Error; err != nil {
+	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&operator).Error; err != nil {
 		return nil, fmt.Errorf("无权限")
 	}
 	if operator.Role > 2 {
@@ -66,7 +68,7 @@ func (l *RemoveCircleMembersLogic) RemoveCircleMembers(req *types.RemoveCircleMe
 	}
 
 	for _, member := range members {
-		if member.UserID == req.UserID {
+		if member.UserID == identity.UserID(l.ctx) {
 			return nil, fmt.Errorf("不能移除自己")
 		}
 		if operator.Role == 1 {

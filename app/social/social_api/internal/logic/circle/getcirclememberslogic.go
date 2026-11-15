@@ -22,10 +22,12 @@
 package circle
 
 import (
+	"beaver/common/identity"
 	"context"
 	"fmt"
 
 	beaverlog "beaver/utils/beaverlog"
+
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
@@ -49,7 +51,7 @@ func NewGetCircleMembersLogic(ctx context.Context, svcCtx *svc.ServiceContext) *
 
 func (l *GetCircleMembersLogic) GetCircleMembers(req *types.GetCircleMembersReq) (resp *types.GetCircleMembersRes, err error) {
 	var self social_models.CircleMemberModel
-	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&self).Error; err != nil {
+	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&self).Error; err != nil {
 		return nil, fmt.Errorf("无权限查看成员")
 	}
 

@@ -38,46 +38,6 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
 		[]rest.Route{
 			{
-				Method:  http.MethodPost,
-				Path:    "/api/moment/v1/comment/create",
-				Handler: moment.CreateMomentCommentHandler(serverCtx),
-			},
-			{
-				Method:  http.MethodPost,
-				Path:    "/api/moment/v1/comments",
-				Handler: moment.GetMomentCommentsHandler(serverCtx),
-			},
-			{
-				Method:  http.MethodPost,
-				Path:    "/api/moment/v1/create",
-				Handler: moment.CreateMomentHandler(serverCtx),
-			},
-			{
-				Method:  http.MethodGet,
-				Path:    "/api/moment/v1/delete",
-				Handler: moment.DeleteMomentHandler(serverCtx),
-			},
-			{
-				Method:  http.MethodPost,
-				Path:    "/api/moment/v1/detail",
-				Handler: moment.GetMomentDetailHandler(serverCtx),
-			},
-			{
-				Method:  http.MethodPost,
-				Path:    "/api/moment/v1/like",
-				Handler: moment.LikeMomentHandler(serverCtx),
-			},
-			{
-				Method:  http.MethodPost,
-				Path:    "/api/moment/v1/likes",
-				Handler: moment.GetMomentLikesHandler(serverCtx),
-			},
-			{
-				Method:  http.MethodPost,
-				Path:    "/api/moment/v1/list",
-				Handler: moment.GetMomentsListHandler(serverCtx),
-			},
-			{
 				// 创建圈子
 				Method:  http.MethodPost,
 				Path:    "/api/circle/v1/circle/create",
@@ -96,34 +56,22 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: circle.GetCircleDetailHandler(serverCtx),
 			},
 			{
-				// 获取圈子成员列表
-				Method:  http.MethodGet,
-				Path:    "/api/circle/v1/circle/members",
-				Handler: circle.GetCircleMembersHandler(serverCtx),
-			},
-			{
 				// 邀请成员加入圈子（圈主/管理员）
 				Method:  http.MethodPost,
 				Path:    "/api/circle/v1/circle/invite",
 				Handler: circle.InviteCircleMembersHandler(serverCtx),
 			},
 			{
-				// 移除圈子成员（圈主/管理员）
-				Method:  http.MethodPost,
-				Path:    "/api/circle/v1/circle/member_remove",
-				Handler: circle.RemoveCircleMembersHandler(serverCtx),
+				// 解析圈子邀请链接
+				Method:  http.MethodGet,
+				Path:    "/api/circle/v1/circle/invite_code",
+				Handler: circle.ResolveCircleInviteHandler(serverCtx),
 			},
 			{
 				// 加入圈子
 				Method:  http.MethodPost,
 				Path:    "/api/circle/v1/circle/join",
 				Handler: circle.JoinCircleHandler(serverCtx),
-			},
-			{
-				// 解析圈子邀请链接
-				Method:  http.MethodGet,
-				Path:    "/api/circle/v1/circle/invite_code",
-				Handler: circle.ResolveCircleInviteHandler(serverCtx),
 			},
 			{
 				// 处理加圈申请（圈主/管理员）
@@ -136,6 +84,18 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Method:  http.MethodGet,
 				Path:    "/api/circle/v1/circle/join_request_list",
 				Handler: circle.GetJoinRequestListHandler(serverCtx),
+			},
+			{
+				// 移除圈子成员（圈主/管理员）
+				Method:  http.MethodPost,
+				Path:    "/api/circle/v1/circle/member_remove",
+				Handler: circle.RemoveCircleMembersHandler(serverCtx),
+			},
+			{
+				// 获取圈子成员列表
+				Method:  http.MethodGet,
+				Path:    "/api/circle/v1/circle/members",
+				Handler: circle.GetCircleMembersHandler(serverCtx),
 			},
 			{
 				// 获取我加入的圈子列表
@@ -168,6 +128,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: circle.UpdateCircleHandler(serverCtx),
 			},
 		},
+		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
 	)
 
 	server.AddRoutes(
@@ -191,6 +152,61 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: comment.GetCommentListHandler(serverCtx),
 			},
 		},
+		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 发表评论的接口
+				Method:  http.MethodPost,
+				Path:    "/api/moment/v1/comment/create",
+				Handler: moment.CreateMomentCommentHandler(serverCtx),
+			},
+			{
+				// 获取动态评论列表的接口（分页）
+				Method:  http.MethodPost,
+				Path:    "/api/moment/v1/comments",
+				Handler: moment.GetMomentCommentsHandler(serverCtx),
+			},
+			{
+				// 创建动态的接口
+				Method:  http.MethodPost,
+				Path:    "/api/moment/v1/create",
+				Handler: moment.CreateMomentHandler(serverCtx),
+			},
+			{
+				// 删除动态的接口
+				Method:  http.MethodGet,
+				Path:    "/api/moment/v1/delete",
+				Handler: moment.DeleteMomentHandler(serverCtx),
+			},
+			{
+				// 获取动态详情的接口（包含更多评论和点赞）
+				Method:  http.MethodPost,
+				Path:    "/api/moment/v1/detail",
+				Handler: moment.GetMomentDetailHandler(serverCtx),
+			},
+			{
+				// 点赞/取消点赞的接口
+				Method:  http.MethodPost,
+				Path:    "/api/moment/v1/like",
+				Handler: moment.LikeMomentHandler(serverCtx),
+			},
+			{
+				// 获取动态点赞列表的接口（分页）
+				Method:  http.MethodPost,
+				Path:    "/api/moment/v1/likes",
+				Handler: moment.GetMomentLikesHandler(serverCtx),
+			},
+			{
+				// 获取自己和好友的动态列表的接口（只返回部分评论和点赞）
+				Method:  http.MethodPost,
+				Path:    "/api/moment/v1/list",
+				Handler: moment.GetMomentsListHandler(serverCtx),
+			},
+		},
+		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
 	)
 
 	server.AddRoutes(
@@ -232,5 +248,6 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				Handler: post.GetPostListHandler(serverCtx),
 			},
 		},
+		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
 	)
 }
