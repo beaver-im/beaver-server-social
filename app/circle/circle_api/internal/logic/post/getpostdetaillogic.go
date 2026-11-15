@@ -28,7 +28,8 @@ import (
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_models"
-	accttypes "beaver/app/account/account_rpc/types"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	server "github.com/wsrh8888/beaver-server-social/remote/server"
 	beaverlog "beaver/utils/beaverlog"
 )
 
@@ -54,7 +55,7 @@ func (l *GetPostDetailLogic) GetPostDetail(req *types.GetPostDetailReq) (resp *t
 
 	// 用户信息
 	userName, avatar := "", ""
-	userResp, _ := l.svcCtx.UserRpc.UserListInfo(l.ctx, &accttypes.UserListInfoReq{UserIdList: []string{p.UserID}})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: []string{p.UserID}})
 	if userResp != nil {
 		if info := userResp.UserInfo[p.UserID]; info != nil {
 			userName = info.NickName
@@ -94,7 +95,7 @@ func (l *GetPostDetailLogic) GetPostDetail(req *types.GetPostDetailReq) (resp *t
 		for _, item := range likes {
 			likeUserIDs = append(likeUserIDs, item.UserID)
 		}
-		likeUserResp, _ := l.svcCtx.UserRpc.UserListInfo(l.ctx, &accttypes.UserListInfoReq{UserIdList: likeUserIDs})
+		likeUserResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: likeUserIDs})
 		for _, item := range likes {
 			likeName, likeAvatar := "", ""
 			if likeUserResp != nil {
@@ -181,7 +182,7 @@ func buildCommentItems(ctx context.Context, svcCtx *svc.ServiceContext, comments
 	for id := range userIDSet {
 		userIDs = append(userIDs, id)
 	}
-	userResp, _ := svcCtx.UserRpc.UserListInfo(ctx, &accttypes.UserListInfoReq{UserIdList: userIDs})
+	userResp, _ := server.UserListInfo(ctx, nil, &servertype.UserListInfoReq{UserIdList: userIDs})
 
 	fillUser := func(item *types.GetPostDetailCommentInfo, c circle_models.CircleCommentModel) {
 		if userResp == nil {

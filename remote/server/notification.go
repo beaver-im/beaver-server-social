@@ -1,0 +1,16 @@
+package server
+
+import (
+	"context"
+	"net/http"
+
+	"github.com/wsrh8888/beaver-server-social/commonconfig"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+)
+
+// PushEvent 投递通知事件（核心仓 Notification.PushEvent）。
+//
+// 动态被评论/点赞时投一条事件，由核心仓负责去重、合并与推送到端；本仓不做重试。
+func PushEvent(ctx context.Context, header http.Header, body *servertype.PushEventReq) (*servertype.PushEventRes, error) {
+	return Post[servertype.PushEventRes](ctx, commonconfig.ServerUrl+"/api/notification/v1/push_event", header, body)
+}

@@ -23,7 +23,7 @@ package config
 
 import (
 	"github.com/wsrh8888/beaver-server-social/middleware/jwt"
-	"github.com/wsrh8888/beaver-server-social/remote/server"
+	"github.com/wsrh8888/beaver-server-social/commonconfig"
 	"github.com/zeromicro/go-zero/rest"
 )
 
@@ -42,8 +42,11 @@ type Config struct {
 	RocketMQ struct {
 		Addr string
 	}
-	// Server A 主体核心能力 S2S 出站端点（datasync_api 的 /internal/*），调用户/会话能力用。
-	Server server.Config
+	// Server A 主体（beaver-server）唯一入口：gateway_api 地址 + 本团队一套 S2S 凭据。
+	// 队内多进程、etcd、各业务端口都不在此登记；remote/server 只基于 ServerUrl 拼 /api/... 路径。
+	Server commonconfig.Server `json:",optional"`
+	// RemoteProxy 只登记其它团队（各自独立的产品整体）的入口，A 主体不在此登记。
+	RemoteProxy commonconfig.RemoteProxy `json:",optional"`
 	// S2S 服务间调用入站凭据（被调方，也是凭据发放方）。机制同 beaver-doc 的 doc_api：
 	// client_credentials 换票 + Bearer 验签，fail-closed。
 	S2S struct {

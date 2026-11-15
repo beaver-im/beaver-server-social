@@ -28,7 +28,8 @@ import (
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_models"
-	accttypes "beaver/app/account/account_rpc/types"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	server "github.com/wsrh8888/beaver-server-social/remote/server"
 	beaverlog "beaver/utils/beaverlog"
 )
 
@@ -76,7 +77,7 @@ func (l *GetJoinRequestListLogic) GetJoinRequestList(req *types.GetJoinRequestLi
 	for _, r := range list {
 		userIDs = append(userIDs, r.UserID)
 	}
-	userResp, _ := l.svcCtx.UserRpc.UserListInfo(l.ctx, &accttypes.UserListInfoReq{UserIdList: userIDs})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: userIDs})
 
 	items := make([]types.GetJoinRequestListItem, 0, len(list))
 	for _, r := range list {

@@ -25,10 +25,11 @@ import (
 	"context"
 	"fmt"
 
-	"beaver/app/message/message_rpc/types/chat_rpc"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_models"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	server "github.com/wsrh8888/beaver-server-social/remote/server"
 	mqwsconst "beaver/common/const/mqwsconst"
 	"beaver/common/wsEnum/wsCommandConst"
 	"beaver/common/wsEnum/wsTypeConst"
@@ -101,7 +102,7 @@ func (l *InviteCircleMembersLogic) InviteCircleMembers(req *types.InviteCircleMe
 	conversationID := fmt.Sprintf("circle_%s", req.CircleID)
 	go func() {
 		ctx := context.Background()
-		l.svcCtx.ChatRpc.InitializeConversation(ctx, &chat_rpc.InitializeConversationReq{
+		server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
 			ConversationId: conversationID,
 			Type:           3,
 			UserIds:        addedUserIds,

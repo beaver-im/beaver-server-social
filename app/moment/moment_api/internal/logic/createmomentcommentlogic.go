@@ -30,9 +30,9 @@ import (
 	"github.com/wsrh8888/beaver-server-social/app/moment/moment_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/moment/moment_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/moment/moment_models"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	server "github.com/wsrh8888/beaver-server-social/remote/server"
 	"beaver/app/notification/notification_models"
-	"beaver/app/notification/notification_rpc/types/notification_rpc"
-	accttypes "beaver/app/account/account_rpc/types"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 
@@ -134,7 +134,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 	}
 
 	if len(userIdList) > 0 {
-		userResp, err := l.svcCtx.UserRpc.UserListInfo(l.ctx, &accttypes.UserListInfoReq{
+		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
 			UserIdList: userIdList,
 		})
 		if err == nil && userResp.UserInfo != nil {
@@ -175,7 +175,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 
 		// 通知动态作者（评论）
 		if moment.UserID != "" && moment.UserID != req.UserID {
-			_, err := l.svcCtx.NotifyRpc.PushEvent(l.ctx, &notification_rpc.PushEventReq{
+			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 				EventType:   notification_models.EventTypeMomentComment,
 				Category:    notification_models.CategoryMoment,
 				FromUserId:  req.UserID,
@@ -192,7 +192,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 
 		// 通知被回复的评论作者（回复）
 		if targetComment.UserID != "" && targetComment.UserID != req.UserID && targetComment.UserID != moment.UserID {
-			_, err := l.svcCtx.NotifyRpc.PushEvent(l.ctx, &notification_rpc.PushEventReq{
+			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 				EventType:   notification_models.EventTypeMomentCommentReply,
 				Category:    notification_models.CategoryMoment,
 				FromUserId:  req.UserID,

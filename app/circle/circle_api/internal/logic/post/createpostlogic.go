@@ -26,11 +26,11 @@ import (
 	"fmt"
 	"unicode/utf8"
 
-	"beaver/app/message/message_rpc/types/chat_rpc"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_models"
-	accttypes "beaver/app/account/account_rpc/types"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	server "github.com/wsrh8888/beaver-server-social/remote/server"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 
@@ -88,7 +88,7 @@ func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.Crea
 	}
 	conversationID := fmt.Sprintf("circle_%s", req.CircleID)
 	if len(userIDs) > 0 {
-		_, _ = l.svcCtx.ChatRpc.InitializeConversation(l.ctx, &chat_rpc.InitializeConversationReq{
+		_, _ = server.InitializeConversation(l.ctx, nil, &servertype.InitializeConversationReq{
 			ConversationId: conversationID,
 			Type:            3,
 			UserIds:         userIDs,
@@ -96,7 +96,7 @@ func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.Crea
 	}
 
 	preview := buildPostPreview(req.Content, len(req.Files) > 0)
-	_, _ = l.svcCtx.ChatRpc.SendNotificationMessage(l.ctx, &chat_rpc.SendNotificationMessageReq{
+	_, _ = server.SendNotificationMessage(l.ctx, nil, &servertype.SendNotificationMessageReq{
 		ConversationId: conversationID,
 		MessageType:    1,
 		Content:        preview,
@@ -105,7 +105,7 @@ func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.Crea
 	})
 
 	userName, avatar := "", ""
-	userResp, _ := l.svcCtx.UserRpc.UserListInfo(l.ctx, &accttypes.UserListInfoReq{UserIdList: []string{req.UserID}})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: []string{req.UserID}})
 	if userResp != nil {
 		if info := userResp.UserInfo[req.UserID]; info != nil {
 			userName = info.NickName

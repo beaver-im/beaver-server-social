@@ -29,8 +29,9 @@ import (
 	"github.com/wsrh8888/beaver-server-social/app/moment/moment_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/moment/moment_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/moment/moment_models"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	server "github.com/wsrh8888/beaver-server-social/remote/server"
 	"beaver/app/notification/notification_models"
-	"beaver/app/notification/notification_rpc/types/notification_rpc"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 
@@ -128,7 +129,7 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 		if !req.Status {
 			eventType = notification_models.EventTypeMomentUnlike
 		}
-		_, err := l.svcCtx.NotifyRpc.PushEvent(l.ctx, &notification_rpc.PushEventReq{
+		_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 			EventType:   eventType,
 			Category:    notification_models.CategoryMoment,
 			FromUserId:  req.UserID,

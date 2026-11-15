@@ -27,7 +27,8 @@ import (
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_models"
-	accttypes "beaver/app/account/account_rpc/types"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	server "github.com/wsrh8888/beaver-server-social/remote/server"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 )
@@ -80,9 +81,9 @@ func (l *GetPostLikesLogic) GetPostLikes(req *types.GetPostLikesReq) (resp *type
 		userIds = append(userIds, like.UserID)
 	}
 
-	userInfoMap := make(map[string]*accttypes.UserInfo)
+	userInfoMap := make(map[string]*servertype.UserInfo)
 	if len(userIds) > 0 {
-		userResp, rpcErr := l.svcCtx.UserRpc.UserListInfo(l.ctx, &accttypes.UserListInfoReq{
+		userResp, rpcErr := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
 			UserIdList: userIds,
 		})
 		if rpcErr == nil && userResp != nil {

@@ -26,10 +26,11 @@ import (
 	"fmt"
 	"time"
 
-	"beaver/app/message/message_rpc/types/chat_rpc"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/circle/circle_models"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	server "github.com/wsrh8888/beaver-server-social/remote/server"
 	mqwsconst "beaver/common/const/mqwsconst"
 	"beaver/common/wsEnum/wsCommandConst"
 	"beaver/common/wsEnum/wsTypeConst"
@@ -125,7 +126,7 @@ func (l *JoinCircleLogic) JoinCircle(req *types.JoinCircleReq) (resp *types.Join
 	conversationID := fmt.Sprintf("circle_%s", circleID)
 	go func() {
 		ctx := context.Background()
-		l.svcCtx.ChatRpc.InitializeConversation(ctx, &chat_rpc.InitializeConversationReq{
+		server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
 			ConversationId: conversationID,
 			Type:           3,
 			UserIds:        []string{req.UserID},

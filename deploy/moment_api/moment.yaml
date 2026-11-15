@@ -1,4 +1,4 @@
-Name: moment
+Name: moment_api
 Host: 0.0.0.0
 Port: 20900
 Mysql:
@@ -12,21 +12,23 @@ Log:
   TimeFormat: 2006-01-02T15:04:05
   Stat: false
 Etcd: 127.0.0.1:2379
-UserRpc:
-  NonBlock: true
-  Etcd:
-    Hosts:
-    - 127.0.0.1:2379
-    Key: accountrpc.rpc
-FriendRpc:
-  NonBlock: true
-  Etcd:
-    Hosts:
-    - 127.0.0.1:2379
-    Key: relationrpc.rpc
-NotificationRpc:
-  NonBlock: true
-  Etcd:
-    Hosts:
-    - 127.0.0.1:2379
-    Key: notificationrpc.rpc
+# A 主体（beaver-server）对外是一个整体：唯一入口 gateway_api，一套 S2S 凭据。
+# 队内拆进程 / etcd / 各业务端口不对外暴露，禁止在此配置按域直连地址。
+Server:
+  BaseURL: http://127.0.0.1:20800
+  ClientID: beaver-social
+  ClientSecret: s2s-dev-secret
+
+S2S:
+  Secret: s2s-dev-secret
+  Clients:
+    beaver-backend:
+      ClientID: beaver-backend
+      ClientSecret: s2s-dev-secret
+      Scopes: []
+      Enabled: true
+    beaver-server:
+      ClientID: beaver-server
+      ClientSecret: s2s-dev-secret
+      Scopes: []
+      Enabled: true

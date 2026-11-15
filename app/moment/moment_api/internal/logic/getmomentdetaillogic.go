@@ -28,7 +28,8 @@ import (
 	"github.com/wsrh8888/beaver-server-social/app/moment/moment_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/moment/moment_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/app/moment/moment_models"
-	accttypes "beaver/app/account/account_rpc/types"
+	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	server "github.com/wsrh8888/beaver-server-social/remote/server"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 
@@ -69,7 +70,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 	}
 
 	// 获取动态用户信息
-	userResp, err := l.svcCtx.UserRpc.UserListInfo(l.ctx, &accttypes.UserListInfoReq{
+	userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
 		UserIdList: []string{moment.UserID},
 	})
 	if err != nil {
@@ -193,9 +194,9 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 		userIdList = append(userIdList, userId)
 	}
 
-	userInfoMap := make(map[string]*accttypes.UserInfo)
+	userInfoMap := make(map[string]*servertype.UserInfo)
 	if len(userIdList) > 0 {
-		userResp, err := l.svcCtx.UserRpc.UserListInfo(l.ctx, &accttypes.UserListInfoReq{
+		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
 			UserIdList: userIdList,
 		})
 		if err != nil {

@@ -22,45 +22,27 @@
 package svc
 
 import (
-	"context"
-
-	"beaver/app/message/message_rpc/types/chat_rpc"
-	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/config"
-	"github.com/wsrh8888/beaver-server-social/middleware/jwt"
-	"github.com/wsrh8888/beaver-server-social/remote/server"
-	accttypes "beaver/app/account/account_rpc/types"
 	"beaver/core/coregorm"
 	"beaver/core/coreredis"
 	"beaver/core/corerocketmq"
 	versionPkg "beaver/core/version"
 	"beaver/utils/beaverlog"
+	"github.com/wsrh8888/beaver-server-social/app/circle/circle_api/internal/config"
+	"github.com/wsrh8888/beaver-server-social/commonconfig"
+	"github.com/wsrh8888/beaver-server-social/middleware/jwt"
+	"github.com/wsrh8888/beaver-server-social/remote/server"
 
 	"github.com/go-redis/redis"
 	"github.com/zeromicro/go-zero/rest"
 	"gorm.io/gorm"
 )
 
-// CoreUser A 主体用户能力（本面只用到批量用户信息查询），由 S2S 客户端实现。
-type CoreUser interface {
-	UserListInfo(ctx context.Context, in *accttypes.UserListInfoReq) (*accttypes.UserListInfoRes, error)
-}
-
-// CoreChat A 主体会话能力（建圈/加圈后初始化会话、发会话内系统通知），由 S2S 客户端实现。
-type CoreChat interface {
-	InitializeConversation(ctx context.Context, in *chat_rpc.InitializeConversationReq) (*chat_rpc.InitializeConversationRes, error)
-	SendNotificationMessage(ctx context.Context, in *chat_rpc.SendNotificationMessageReq) (*chat_rpc.SendNotificationMessageRes, error)
-}
-
 type ServiceContext struct {
 	Config     config.Config
 	DB         *gorm.DB
 	Redis      *redis.Client
 	VersionGen *versionPkg.VersionGenerator
-	// Server A 主体核心能力 S2S 出站客户端（User/Chat 能力都经它）。
-	Server *server.Client
-	UserRpc CoreUser
-	ChatRpc CoreChat
-	RocketMQ *corerocketmq.Client
+	RocketMQ   *corerocketmq.Client
 	// InternalToken 内部编排面（/internal/*）的 S2S Bearer 验签闸门（密钥来自 S2S.Secret，
 	// 受众 circle:internal）。路由级中间件，不是全局身份校验。
 	InternalToken rest.Middleware
@@ -84,16 +66,14 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	}
 
 	// A 主体核心能力统一走 S2S 出站客户端（一个实例共享 token 缓存）。
-	core := server.New(c.Server)
+	commonconfig.Load(c.Server, c.RemoteProxy)
+	server.Init(c.Server.ClientID, c.Server.ClientSecret)
 
 	return &ServiceContext{
 		Config:        c,
 		DB:            mysqlDb,
 		Redis:         redisClient,
 		VersionGen:    versionPkg.NewVersionGenerator(redisClient, mysqlDb),
-		Server:        core,
-		UserRpc:       core,
-		ChatRpc:       core,
 		RocketMQ:      mqClient,
 		InternalToken: jwt.NewS2S(c.S2S.Secret, "circle:internal"),
 	}
