@@ -1,0 +1,10 @@
+services:
+  social_api:
+    image: wsrh8888/social_api:1.0.0
+    container_name: social_api
+    network_mode: "host"
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./social.yaml:/etc/social.yaml:ro
+    restart: "no"
+    pull_policy: always
