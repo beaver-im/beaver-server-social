@@ -251,4 +251,4 @@ service social {
 	get /api/moment/v1/delete (DeleteMomentReq) returns (DeleteMomentRes)
 }
 
-// goctl api go -api moment_api.api -dir . --home ../../../template
+// 本文件由 social_api.api 统一导入生成，请勿单独执行 goctl。
