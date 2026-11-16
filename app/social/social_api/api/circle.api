@@ -1,5 +1,7 @@
 syntax = "v1"
 
+import "moment.api"
+
 // 创建圈子接口类型
 type (
 	CreateCircleReq {
@@ -225,6 +227,160 @@ type (
 	}
 )
 
+// 圈子机器面接口类型（与 manage 侧 S2S 调用字段一一对应）
+type (
+	MachineGetCircleListReq {
+		Page     int64  `json:"page,optional"` // 页码
+		PageSize int64  `json:"pageSize,optional"` // 每页数量
+		UserId   string `json:"userId,optional"` // 按用户ID过滤（查询其加入的圈子）
+		Keywords string `json:"keywords,optional"` // 关键词搜索
+		CircleId string `json:"circleId,optional"` // 按圈子ID精确查询
+	}
+	MachineCircleItem {
+		CircleId    string `json:"circleId"` // 圈子ID
+		Name        string `json:"name"` // 圈子名称
+		Description string `json:"description"` // 圈子简介
+		Avatar      string `json:"avatar"` // 圈子头像
+		CreatorId   string `json:"creatorId"` // 创建者用户ID
+		JoinType    int64  `json:"joinType"` // 加入方式：0=自由加入 1=审批加入
+		MemberCount int64  `json:"memberCount"` // 成员数量
+		PostCount   int64  `json:"postCount"` // 帖子数量
+		IsDeleted   bool   `json:"isDeleted"` // 是否已解散
+		CreatedAt   string `json:"createdAt"` // 创建时间
+		UpdatedAt   string `json:"updatedAt"` // 更新时间
+	}
+	MachineGetCircleListRes {
+		Total int64               `json:"total"` // 总数
+		List  []MachineCircleItem `json:"list"` // 圈子列表
+	}
+)
+
+type (
+	MachineUpdateCircleReq {
+		CircleId  string `json:"circleId"` // 圈子ID
+		IsDeleted *bool  `json:"isDeleted,optional"` // 是否解散
+	}
+	MachineUpdateCircleRes {}
+)
+
+type (
+	MachineGetCircleMembersReq {
+		CircleId string `json:"circleId"` // 圈子ID
+		Page     int64  `json:"page,optional"` // 页码
+		PageSize int64  `json:"pageSize,optional"` // 每页数量
+	}
+	MachineCircleMemberItem {
+		CircleId string `json:"circleId"` // 圈子ID
+		UserId   string `json:"userId"` // 用户ID
+		Role     int64  `json:"role"` // 角色：1=圈主 2=管理员 3=普通成员
+	}
+	MachineGetCircleMembersRes {
+		Total int64                     `json:"total"` // 总数
+		List  []MachineCircleMemberItem `json:"list"` // 成员列表
+	}
+)
+
+type (
+	MachineGetUserCircleRoleReq {
+		CircleId string `json:"circleId"` // 圈子ID
+		UserId   string `json:"userId"` // 用户ID
+	}
+	MachineGetUserCircleRoleRes {
+		Role int64 `json:"role"` // 用户角色：0=未加入 1=圈主 2=管理员 3=普通成员
+	}
+)
+
+type (
+	MachineGetUserCircleIDsReq {
+		UserId string `json:"userId"` // 用户ID
+	}
+	MachineGetUserCircleIDsRes {
+		CircleIds []string `json:"circleIds"` // 圈子ID列表
+	}
+)
+
+type (
+	MachineGetCircleVersionsReq {
+		UserId  string `json:"userId"` // 用户ID
+		Version int64  `json:"version,optional"` // 本地版本号
+	}
+	MachineCircleVersionItem {
+		CircleId    string `json:"circleId"` // 圈子ID
+		Name        string `json:"name"` // 圈子名称
+		Avatar      string `json:"avatar"` // 圈子头像
+		MemberCount int64  `json:"memberCount"` // 成员数量
+		Role        int64  `json:"role"` // 用户角色：0=已退出 1=圈主 2=管理员 3=普通成员
+		Version     int64  `json:"version"` // 数据版本号
+	}
+	MachineGetCircleVersionsRes {
+		List []MachineCircleVersionItem `json:"list"` // 变更列表
+	}
+)
+
+type (
+	MachineListPostsReq {
+		CircleId string `json:"circleId"` // 圈子ID
+		Page     int64  `json:"page,optional"` // 页码
+		PageSize int64  `json:"pageSize,optional"` // 每页数量
+	}
+	MachinePostItem {
+		PostId       string `json:"postId"` // 帖子ID
+		CircleId     string `json:"circleId"` // 圈子ID
+		UserId       string `json:"userId"` // 发帖用户ID
+		Content      string `json:"content"` // 帖子内容
+		IsDeleted    bool   `json:"isDeleted"` // 是否已删除
+		CreatedAt    string `json:"createdAt"` // 发布时间
+		CommentCount int64  `json:"commentCount"` // 评论数
+		LikeCount    int64  `json:"likeCount"` // 点赞数
+	}
+	MachineListPostsRes {
+		Total int64             `json:"total"` // 总数
+		List  []MachinePostItem `json:"list"` // 帖子列表
+	}
+)
+
+type (
+	MachineDeletePostReq {
+		PostId string `json:"postId"` // 帖子ID
+	}
+	MachineDeletePostRes {}
+)
+
+type (
+	MachineListCommentsReq {
+		PostId   string `json:"postId"` // 帖子ID
+		Page     int64  `json:"page,optional"` // 页码
+		PageSize int64  `json:"pageSize,optional"` // 每页数量
+	}
+	MachineCommentItem {
+		CommentId string `json:"commentId"` // 评论ID
+		PostId    string `json:"postId"` // 帖子ID
+		UserId    string `json:"userId"` // 评论用户ID
+		Content   string `json:"content"` // 评论内容
+		IsDeleted bool   `json:"isDeleted"` // 是否已删除
+		CreatedAt string `json:"createdAt"` // 评论时间
+	}
+	MachineListCommentsRes {
+		Total int64                `json:"total"` // 总数
+		List  []MachineCommentItem `json:"list"` // 评论列表
+	}
+)
+
+type (
+	MachineDeleteCommentReq {
+		CommentId string `json:"commentId"` // 评论ID
+	}
+	MachineDeleteCommentRes {}
+)
+
+type (
+	MachineRemoveCircleMembersReq {
+		CircleId string   `json:"circleId"` // 圈子ID
+		UserIds  []string `json:"userIds"` // 成员用户ID列表
+	}
+	MachineRemoveCircleMembersRes {}
+)
+
 @server (
 	group: circle
 	jwt: Auth
@@ -232,61 +388,112 @@ type (
 service social {
 	@doc "创建圈子"
 	@handler CreateCircle
-	post /api/circle/v1/circle/create (CreateCircleReq) returns (CreateCircleRes)
+	post /beaver-social/api/circle/circle/v1/create (CreateCircleReq) returns (CreateCircleRes)
 
 	@doc "获取圈子详情"
 	@handler GetCircleDetail
-	get /api/circle/v1/circle/detail (GetCircleDetailReq) returns (GetCircleDetailRes)
+	get /beaver-social/api/circle/circle/v1/detail (GetCircleDetailReq) returns (GetCircleDetailRes)
 
 	@doc "更新圈子信息（圈主/管理员）"
 	@handler UpdateCircle
-	post /api/circle/v1/circle/update (UpdateCircleReq) returns (UpdateCircleRes)
+	post /beaver-social/api/circle/circle/v1/update (UpdateCircleReq) returns (UpdateCircleRes)
 
 	@doc "解散圈子（圈主）"
 	@handler DeleteCircle
-	get /api/circle/v1/circle/delete (DeleteCircleReq) returns (DeleteCircleRes)
+	get /beaver-social/api/circle/circle/v1/delete (DeleteCircleReq) returns (DeleteCircleRes)
 
 	@doc "加入圈子"
 	@handler JoinCircle
-	post /api/circle/v1/circle/join (JoinCircleReq) returns (JoinCircleRes)
+	post /beaver-social/api/circle/circle/v1/join (JoinCircleReq) returns (JoinCircleRes)
 
 	@doc "解析圈子邀请链接"
 	@handler ResolveCircleInvite
-	get /api/circle/v1/circle/invite_code (ResolveCircleInviteReq) returns (ResolveCircleInviteRes)
+	get /beaver-social/api/circle/circle/v1/invite_code (ResolveCircleInviteReq) returns (ResolveCircleInviteRes)
 
 	@doc "退出圈子"
 	@handler QuitCircle
-	post /api/circle/v1/circle/quit (QuitCircleReq) returns (QuitCircleRes)
+	post /beaver-social/api/circle/circle/v1/quit (QuitCircleReq) returns (QuitCircleRes)
 
 	@doc "处理加圈申请（圈主/管理员）"
 	@handler HandleJoinRequest
-	post /api/circle/v1/circle/join_request_handle (HandleJoinRequestReq) returns (HandleJoinRequestRes)
+	post /beaver-social/api/circle/circle/v1/join_request_handle (HandleJoinRequestReq) returns (HandleJoinRequestRes)
 
 	@doc "获取加圈申请列表（圈主/管理员）"
 	@handler GetJoinRequestList
-	get /api/circle/v1/circle/join_request_list (GetJoinRequestListReq) returns (GetJoinRequestListRes)
+	get /beaver-social/api/circle/circle/v1/join_request_list (GetJoinRequestListReq) returns (GetJoinRequestListRes)
 
 	@doc "获取我加入的圈子列表"
 	@handler GetMyCircleList
-	get /api/circle/v1/circle/mine (GetMyCircleListReq) returns (GetMyCircleListRes)
+	get /beaver-social/api/circle/circle/v1/mine (GetMyCircleListReq) returns (GetMyCircleListRes)
 
 	@doc "搜索圈子"
 	@handler SearchCircle
-	get /api/circle/v1/circle/search (SearchCircleReq) returns (SearchCircleRes)
+	get /beaver-social/api/circle/circle/v1/search (SearchCircleReq) returns (SearchCircleRes)
 
 	@doc "圈子数据同步"
 	@handler CircleSync
-	post /api/circle/v1/circle/sync (CircleSyncReq) returns (CircleSyncRes)
+	post /beaver-social/api/circle/circle/v1/sync (CircleSyncReq) returns (CircleSyncRes)
 
 	@doc "获取圈子成员列表"
 	@handler GetCircleMembers
-	get /api/circle/v1/circle/members (GetCircleMembersReq) returns (GetCircleMembersRes)
+	get /beaver-social/api/circle/circle/v1/members (GetCircleMembersReq) returns (GetCircleMembersRes)
 
 	@doc "邀请成员加入圈子（圈主/管理员）"
 	@handler InviteCircleMembers
-	post /api/circle/v1/circle/invite (InviteCircleMembersReq) returns (InviteCircleMembersRes)
+	post /beaver-social/api/circle/circle/v1/invite (InviteCircleMembersReq) returns (InviteCircleMembersRes)
 
 	@doc "移除圈子成员（圈主/管理员）"
 	@handler RemoveCircleMembers
-	post /api/circle/v1/circle/member_remove (RemoveCircleMembersReq) returns (RemoveCircleMembersRes)
+	post /beaver-social/api/circle/circle/v1/member_remove (RemoveCircleMembersReq) returns (RemoveCircleMembersRes)
+}
+
+// 圈子机器面：S2S 调用方带 InternalToken 签发的 Bearer 访问，无终端用户身份
+@server (
+	group: machine
+	middleware: InternalToken
+)
+service social {
+	@doc "机器面：查询圈子列表"
+	@handler CircleGetCircleList
+	post /beaver-social/api/circle/machine/v1/get_circle_list (MachineGetCircleListReq) returns (MachineGetCircleListRes)
+
+	@doc "机器面：更新圈子（解散标记）"
+	@handler CircleUpdateCircle
+	post /beaver-social/api/circle/machine/v1/update_circle (MachineUpdateCircleReq) returns (MachineUpdateCircleRes)
+
+	@doc "机器面：查询圈子成员"
+	@handler CircleGetCircleMembers
+	post /beaver-social/api/circle/machine/v1/get_circle_members (MachineGetCircleMembersReq) returns (MachineGetCircleMembersRes)
+
+	@doc "机器面：查询用户在指定圈子的角色"
+	@handler CircleGetUserCircleRole
+	post /beaver-social/api/circle/machine/v1/get_user_circle_role (MachineGetUserCircleRoleReq) returns (MachineGetUserCircleRoleRes)
+
+	@doc "机器面：查询用户加入的圈子ID列表"
+	@handler CircleGetUserCircleIDs
+	post /beaver-social/api/circle/machine/v1/get_user_circle_ids (MachineGetUserCircleIDsReq) returns (MachineGetUserCircleIDsRes)
+
+	@doc "机器面：增量查询用户圈子版本"
+	@handler CircleGetCircleVersions
+	post /beaver-social/api/circle/machine/v1/get_circle_versions (MachineGetCircleVersionsReq) returns (MachineGetCircleVersionsRes)
+
+	@doc "机器面：查询圈子帖子列表"
+	@handler CircleListPosts
+	post /beaver-social/api/circle/machine/v1/list_posts (MachineListPostsReq) returns (MachineListPostsRes)
+
+	@doc "机器面：删除帖子"
+	@handler CircleDeletePost
+	post /beaver-social/api/circle/machine/v1/delete_post (MachineDeletePostReq) returns (MachineDeletePostRes)
+
+	@doc "机器面：查询帖子评论列表"
+	@handler CircleListComments
+	post /beaver-social/api/circle/machine/v1/list_comments (MachineListCommentsReq) returns (MachineListCommentsRes)
+
+	@doc "机器面：删除评论"
+	@handler CircleDeleteComment
+	post /beaver-social/api/circle/machine/v1/delete_comment (MachineDeleteCommentReq) returns (MachineDeleteCommentRes)
+
+	@doc "机器面：批量移除圈子成员"
+	@handler CircleRemoveCircleMembers
+	post /beaver-social/api/circle/machine/v1/remove_circle_members (MachineRemoveCircleMembersReq) returns (MachineRemoveCircleMembersRes)
 }

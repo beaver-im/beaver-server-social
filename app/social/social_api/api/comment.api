@@ -64,13 +64,13 @@ type (
 service social {
 	@doc "发布评论"
 	@handler CreateComment
-	post /api/circle/v1/comment/create (CreateCommentReq) returns (CreateCommentRes)
+	post /beaver-social/api/comment/comment/v1/create (CreateCommentReq) returns (CreateCommentRes)
 
 	@doc "获取帖子评论列表"
 	@handler GetCommentList
-	get /api/circle/v1/comment/list (GetCommentListReq) returns (GetCommentListRes)
+	get /beaver-social/api/comment/comment/v1/list (GetCommentListReq) returns (GetCommentListRes)
 
 	@doc "删除评论（评论人或圈主/管理员）"
 	@handler DeleteComment
-	get /api/circle/v1/comment/delete (DeleteCommentReq) returns (DeleteCommentRes)
+	get /beaver-social/api/comment/comment/v1/delete (DeleteCommentReq) returns (DeleteCommentRes)
 }

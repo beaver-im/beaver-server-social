@@ -1,5 +1,7 @@
 syntax = "v1"
 
+import "post.api"
+
 // 创建动态接口类型
 type (
 	CreateFileInfo {
@@ -212,43 +214,142 @@ type (
 	DeleteMomentRes  {}
 )
 
-// 定义朋友圈服务
+// 动态机器面（manage 侧 S2S 调用，Bearer 由 InternalToken 验签）
+type (
+	MachineListMomentsReq {
+		Page     int64  `json:"page,optional"` // 页码
+		PageSize int64  `json:"pageSize,optional"` // 每页数量
+		UserId   string `json:"userId,optional"` // 按用户ID过滤
+		Keywords string `json:"keywords,optional"` // 内容关键词
+		MomentId string `json:"momentId,optional"` // 按动态ID精确查询
+	}
+	MachineMomentFileItem {
+		FileKey string `json:"fileKey"` // 文件名
+	}
+	MachineMomentItem {
+		MomentId  string                  `json:"momentId"` // 动态ID
+		UserId    string                  `json:"userId"` // 用户ID
+		Content   string                  `json:"content"` // 动态内容
+		Files     []MachineMomentFileItem `json:"files"` // 文件列表
+		IsDeleted bool                    `json:"isDeleted"` // 是否已删除
+		CreatedAt string                  `json:"createdAt"` // 创建时间
+		UpdatedAt string                  `json:"updatedAt"` // 更新时间
+	}
+	MachineListMomentsRes {
+		Total int64               `json:"total"` // 总数
+		List  []MachineMomentItem `json:"list"` // 动态列表
+	}
+)
+
+type (
+	MachineUpdateMomentReq {
+		MomentId  string `json:"momentId"` // 动态ID
+		IsDeleted *bool  `json:"isDeleted,optional"` // 是否删除
+	}
+	MachineUpdateMomentRes {}
+)
+
+type (
+	MachineListMomentCommentsReq {
+		Page     int64  `json:"page,optional"` // 页码
+		PageSize int64  `json:"pageSize,optional"` // 每页数量
+		MomentId string `json:"momentId,optional"` // 动态ID
+	}
+	MachineMomentCommentItem {
+		CommentId string `json:"commentId"` // 评论ID
+		MomentId  string `json:"momentId"` // 动态ID
+		UserId    string `json:"userId"` // 评论用户ID
+		Content   string `json:"content"` // 评论内容
+		CreatedAt string `json:"createdAt"` // 评论时间
+		UpdatedAt string `json:"updatedAt"` // 更新时间
+	}
+	MachineListMomentCommentsRes {
+		Total int64                      `json:"total"` // 总数
+		List  []MachineMomentCommentItem `json:"list"` // 评论列表
+	}
+)
+
+type (
+	MachineDeleteMomentCommentsReq {
+		CommentIds []string `json:"commentIds"` // 待删除评论ID列表
+	}
+	MachineDeleteMomentCommentsRes {}
+)
+
+// 动态流接口
 @server (
-	group: moment
+	group: feed
 	jwt: Auth
 )
 service social {
-	@doc "创建动态的接口"
+	@doc "创建动态"
 	@handler CreateMoment
-	post /api/moment/v1/create (CreateMomentReq) returns (CreateMomentRes)
+	post /beaver-social/api/moment/feed/v1/create (CreateMomentReq) returns (CreateMomentRes)
 
-	@doc "获取自己和好友的动态列表的接口（只返回部分评论和点赞）"
+	@doc "获取自己和好友的动态列表（只返回部分评论和点赞）"
 	@handler GetMomentsList
-	post /api/moment/v1/list (GetMomentsReq) returns (GetMomentsRes)
+	post /beaver-social/api/moment/feed/v1/list (GetMomentsReq) returns (GetMomentsRes)
 
-	@doc "获取动态详情的接口（包含更多评论和点赞）"
+	@doc "获取动态详情（包含更多评论和点赞）"
 	@handler GetMomentDetail
-	post /api/moment/v1/detail (GetMomentDetailReq) returns (GetMomentDetailRes)
+	post /beaver-social/api/moment/feed/v1/detail (GetMomentDetailReq) returns (GetMomentDetailRes)
 
-	@doc "发表评论的接口"
-	@handler CreateMomentComment
-	post /api/moment/v1/comment/create (CreateMomentCommentReq) returns (CreateMomentCommentRes)
-
-	@doc "获取动态评论列表的接口（分页）"
-	@handler GetMomentComments
-	post /api/moment/v1/comments (GetMomentCommentsReq) returns (GetMomentCommentsRes)
-
-	@doc "获取动态点赞列表的接口（分页）"
-	@handler GetMomentLikes
-	post /api/moment/v1/likes (GetMomentLikesReq) returns (GetMomentLikesRes)
-
-	@doc "点赞/取消点赞的接口"
-	@handler LikeMoment
-	post /api/moment/v1/like (LikeMomentReq) returns (LikeMomentRes)
-
-	@doc "删除动态的接口"
+	@doc "删除动态"
 	@handler DeleteMoment
-	get /api/moment/v1/delete (DeleteMomentReq) returns (DeleteMomentRes)
+	get /beaver-social/api/moment/feed/v1/delete (DeleteMomentReq) returns (DeleteMomentRes)
+}
+
+// 动态评论接口
+@server (
+	group: comment
+	jwt: Auth
+)
+service social {
+	@doc "发表动态评论"
+	@handler CreateMomentComment
+	post /beaver-social/api/moment/comment/v1/create (CreateMomentCommentReq) returns (CreateMomentCommentRes)
+
+	@doc "获取动态评论列表（分页）"
+	@handler GetMomentComments
+	post /beaver-social/api/moment/comment/v1/list (GetMomentCommentsReq) returns (GetMomentCommentsRes)
+}
+
+// 动态点赞接口
+@server (
+	group: like
+	jwt: Auth
+)
+service social {
+	@doc "获取动态点赞列表（分页）"
+	@handler GetMomentLikes
+	post /beaver-social/api/moment/like/v1/list (GetMomentLikesReq) returns (GetMomentLikesRes)
+
+	@doc "点赞/取消点赞"
+	@handler LikeMoment
+	post /beaver-social/api/moment/like/v1/set (LikeMomentReq) returns (LikeMomentRes)
+}
+
+// 动态机器面：S2S 调用方带 InternalToken 签发的 Bearer 访问，无终端用户身份
+@server (
+	group: machine
+	middleware: InternalToken
+)
+service social {
+	@doc "机器面：查询动态列表（含软删除）"
+	@handler MomentListMoments
+	post /beaver-social/api/moment/machine/v1/list_moments (MachineListMomentsReq) returns (MachineListMomentsRes)
+
+	@doc "机器面：更新动态（目前仅软删除标记）"
+	@handler MomentUpdateMoment
+	post /beaver-social/api/moment/machine/v1/update_moment (MachineUpdateMomentReq) returns (MachineUpdateMomentRes)
+
+	@doc "机器面：查询动态评论列表"
+	@handler MomentListMomentComments
+	post /beaver-social/api/moment/machine/v1/list_comments (MachineListMomentCommentsReq) returns (MachineListMomentCommentsRes)
+
+	@doc "机器面：批量删除动态评论"
+	@handler MomentDeleteMomentComments
+	post /beaver-social/api/moment/machine/v1/delete_comments (MachineDeleteMomentCommentsReq) returns (MachineDeleteMomentCommentsRes)
 }
 
 // 本文件由 social_api.api 统一导入生成，请勿单独执行 goctl。

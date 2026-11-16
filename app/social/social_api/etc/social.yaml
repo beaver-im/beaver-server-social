@@ -31,7 +31,8 @@ RemoteProxy:
 
 RocketMQ:
   Addr: 127.0.0.1:9876
-# S2S 入站凭据：本服务的 /internal/* 是给其它团队（含 A 主体）调用的入站面，
+# S2S 入站凭据：本服务的机器面（/beaver-social/api/social/machine/v1/token 换票，
+# /beaver-social/api/{circle,moment}/machine/v1/* 业务端点）是给其它团队（含 A 主体）调用的入站面，
 # 与外仓出站打 Beaver（gateway_api 的 /api/... 契约）是两条独立链路，勿混为一谈。
 # dev 占位，生产用 ${VAR} 注入；Secret 与 Clients 任一缺失，social_api 启动即 panic（fail-closed）。
 S2S:

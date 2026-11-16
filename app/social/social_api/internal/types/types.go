@@ -527,6 +527,230 @@ type LikePostReq struct {
 type LikePostRes struct {
 }
 
+type MachineCircleItem struct {
+	CircleId    string `json:"circleId"`    // 圈子ID
+	Name        string `json:"name"`        // 圈子名称
+	Description string `json:"description"` // 圈子简介
+	Avatar      string `json:"avatar"`      // 圈子头像
+	CreatorId   string `json:"creatorId"`   // 创建者用户ID
+	JoinType    int64  `json:"joinType"`    // 加入方式：0=自由加入 1=审批加入
+	MemberCount int64  `json:"memberCount"` // 成员数量
+	PostCount   int64  `json:"postCount"`   // 帖子数量
+	IsDeleted   bool   `json:"isDeleted"`   // 是否已解散
+	CreatedAt   string `json:"createdAt"`   // 创建时间
+	UpdatedAt   string `json:"updatedAt"`   // 更新时间
+}
+
+type MachineCircleMemberItem struct {
+	CircleId string `json:"circleId"` // 圈子ID
+	UserId   string `json:"userId"`   // 用户ID
+	Role     int64  `json:"role"`     // 角色：1=圈主 2=管理员 3=普通成员
+}
+
+type MachineCircleVersionItem struct {
+	CircleId    string `json:"circleId"`    // 圈子ID
+	Name        string `json:"name"`        // 圈子名称
+	Avatar      string `json:"avatar"`      // 圈子头像
+	MemberCount int64  `json:"memberCount"` // 成员数量
+	Role        int64  `json:"role"`        // 用户角色：0=已退出 1=圈主 2=管理员 3=普通成员
+	Version     int64  `json:"version"`     // 数据版本号
+}
+
+type MachineCommentItem struct {
+	CommentId string `json:"commentId"` // 评论ID
+	PostId    string `json:"postId"`    // 帖子ID
+	UserId    string `json:"userId"`    // 评论用户ID
+	Content   string `json:"content"`   // 评论内容
+	IsDeleted bool   `json:"isDeleted"` // 是否已删除
+	CreatedAt string `json:"createdAt"` // 评论时间
+}
+
+type MachineDeleteCommentReq struct {
+	CommentId string `json:"commentId"` // 评论ID
+}
+
+type MachineDeleteCommentRes struct {
+}
+
+type MachineDeleteMomentCommentsReq struct {
+	CommentIds []string `json:"commentIds"` // 待删除评论ID列表
+}
+
+type MachineDeleteMomentCommentsRes struct {
+}
+
+type MachineDeletePostReq struct {
+	PostId string `json:"postId"` // 帖子ID
+}
+
+type MachineDeletePostRes struct {
+}
+
+type MachineGetCircleListReq struct {
+	Page     int64  `json:"page,optional"`     // 页码
+	PageSize int64  `json:"pageSize,optional"` // 每页数量
+	UserId   string `json:"userId,optional"`   // 按用户ID过滤（查询其加入的圈子）
+	Keywords string `json:"keywords,optional"` // 关键词搜索
+	CircleId string `json:"circleId,optional"` // 按圈子ID精确查询
+}
+
+type MachineGetCircleListRes struct {
+	Total int64               `json:"total"` // 总数
+	List  []MachineCircleItem `json:"list"`  // 圈子列表
+}
+
+type MachineGetCircleMembersReq struct {
+	CircleId string `json:"circleId"`          // 圈子ID
+	Page     int64  `json:"page,optional"`     // 页码
+	PageSize int64  `json:"pageSize,optional"` // 每页数量
+}
+
+type MachineGetCircleMembersRes struct {
+	Total int64                     `json:"total"` // 总数
+	List  []MachineCircleMemberItem `json:"list"`  // 成员列表
+}
+
+type MachineGetCircleVersionsReq struct {
+	UserId  string `json:"userId"`           // 用户ID
+	Version int64  `json:"version,optional"` // 本地版本号
+}
+
+type MachineGetCircleVersionsRes struct {
+	List []MachineCircleVersionItem `json:"list"` // 变更列表
+}
+
+type MachineGetUserCircleIDsReq struct {
+	UserId string `json:"userId"` // 用户ID
+}
+
+type MachineGetUserCircleIDsRes struct {
+	CircleIds []string `json:"circleIds"` // 圈子ID列表
+}
+
+type MachineGetUserCircleRoleReq struct {
+	CircleId string `json:"circleId"` // 圈子ID
+	UserId   string `json:"userId"`   // 用户ID
+}
+
+type MachineGetUserCircleRoleRes struct {
+	Role int64 `json:"role"` // 用户角色：0=未加入 1=圈主 2=管理员 3=普通成员
+}
+
+type MachineListCommentsReq struct {
+	PostId   string `json:"postId"`            // 帖子ID
+	Page     int64  `json:"page,optional"`     // 页码
+	PageSize int64  `json:"pageSize,optional"` // 每页数量
+}
+
+type MachineListCommentsRes struct {
+	Total int64                `json:"total"` // 总数
+	List  []MachineCommentItem `json:"list"`  // 评论列表
+}
+
+type MachineListMomentCommentsReq struct {
+	Page     int64  `json:"page,optional"`     // 页码
+	PageSize int64  `json:"pageSize,optional"` // 每页数量
+	MomentId string `json:"momentId,optional"` // 动态ID
+}
+
+type MachineListMomentCommentsRes struct {
+	Total int64                      `json:"total"` // 总数
+	List  []MachineMomentCommentItem `json:"list"`  // 评论列表
+}
+
+type MachineListMomentsReq struct {
+	Page     int64  `json:"page,optional"`     // 页码
+	PageSize int64  `json:"pageSize,optional"` // 每页数量
+	UserId   string `json:"userId,optional"`   // 按用户ID过滤
+	Keywords string `json:"keywords,optional"` // 内容关键词
+	MomentId string `json:"momentId,optional"` // 按动态ID精确查询
+}
+
+type MachineListMomentsRes struct {
+	Total int64               `json:"total"` // 总数
+	List  []MachineMomentItem `json:"list"`  // 动态列表
+}
+
+type MachineListPostsReq struct {
+	CircleId string `json:"circleId"`          // 圈子ID
+	Page     int64  `json:"page,optional"`     // 页码
+	PageSize int64  `json:"pageSize,optional"` // 每页数量
+}
+
+type MachineListPostsRes struct {
+	Total int64             `json:"total"` // 总数
+	List  []MachinePostItem `json:"list"`  // 帖子列表
+}
+
+type MachineMomentCommentItem struct {
+	CommentId string `json:"commentId"` // 评论ID
+	MomentId  string `json:"momentId"`  // 动态ID
+	UserId    string `json:"userId"`    // 评论用户ID
+	Content   string `json:"content"`   // 评论内容
+	CreatedAt string `json:"createdAt"` // 评论时间
+	UpdatedAt string `json:"updatedAt"` // 更新时间
+}
+
+type MachineMomentFileItem struct {
+	FileKey string `json:"fileKey"` // 文件名
+}
+
+type MachineMomentItem struct {
+	MomentId  string                  `json:"momentId"`  // 动态ID
+	UserId    string                  `json:"userId"`    // 用户ID
+	Content   string                  `json:"content"`   // 动态内容
+	Files     []MachineMomentFileItem `json:"files"`     // 文件列表
+	IsDeleted bool                    `json:"isDeleted"` // 是否已删除
+	CreatedAt string                  `json:"createdAt"` // 创建时间
+	UpdatedAt string                  `json:"updatedAt"` // 更新时间
+}
+
+type MachinePostItem struct {
+	PostId       string `json:"postId"`       // 帖子ID
+	CircleId     string `json:"circleId"`     // 圈子ID
+	UserId       string `json:"userId"`       // 发帖用户ID
+	Content      string `json:"content"`      // 帖子内容
+	IsDeleted    bool   `json:"isDeleted"`    // 是否已删除
+	CreatedAt    string `json:"createdAt"`    // 发布时间
+	CommentCount int64  `json:"commentCount"` // 评论数
+	LikeCount    int64  `json:"likeCount"`    // 点赞数
+}
+
+type MachineRemoveCircleMembersReq struct {
+	CircleId string   `json:"circleId"` // 圈子ID
+	UserIds  []string `json:"userIds"`  // 成员用户ID列表
+}
+
+type MachineRemoveCircleMembersRes struct {
+}
+
+type MachineTokenReq struct {
+	ClientId     string `json:"clientId"`     // 调用方 client_id
+	ClientSecret string `json:"clientSecret"` // 调用方 client_secret
+}
+
+type MachineTokenRes struct {
+	AccessToken string `json:"accessToken"` // Bearer 令牌
+	TokenType   string `json:"tokenType"`   // 固定 Bearer
+	ExpiresIn   int64  `json:"expiresIn"`   // 有效期（秒）
+}
+
+type MachineUpdateCircleReq struct {
+	CircleId  string `json:"circleId"`           // 圈子ID
+	IsDeleted *bool  `json:"isDeleted,optional"` // 是否解散
+}
+
+type MachineUpdateCircleRes struct {
+}
+
+type MachineUpdateMomentReq struct {
+	MomentId  string `json:"momentId"`           // 动态ID
+	IsDeleted *bool  `json:"isDeleted,optional"` // 是否删除
+}
+
+type MachineUpdateMomentRes struct {
+}
+
 type MomentListItem struct {
 	Id           string                  `json:"id"`           // 动态ID
 	UserID       string                  `json:"userId"`       // 用户ID

@@ -45,7 +45,7 @@ type ServiceContext struct {
 	// circle 模块专用：增量同步版本号生成器 + 消息队列。
 	VersionGen *versionPkg.VersionGenerator
 	RocketMQ   *corerocketmq.Client
-	// InternalToken 两组 /internal/* 共用的 S2S Bearer 验签闸门（受众 social:internal）。
+	// InternalToken 机器面（/social/api/{circle,moment}/machine/v1/*）共用的 S2S Bearer 验签闸门（受众 social:internal）。
 	InternalToken rest.Middleware
 }
 
