@@ -27,7 +27,7 @@ import (
 	"errors"
 	"strings"
 
-	"beaver/app/notification/notification_models"
+	"beaver/app/notification/notification_models/notification"
 	beaverlog "beaver/utils/beaverlog"
 	"beaver/utils/beaverlog/model"
 
