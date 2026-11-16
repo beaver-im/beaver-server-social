@@ -1,7 +1,5 @@
 syntax = "v1"
 
-import "post.api"
-
 // 创建动态接口类型
 type (
 	CreateFileInfo {

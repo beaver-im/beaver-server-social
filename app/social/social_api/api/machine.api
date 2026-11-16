@@ -1,0 +1,24 @@
+syntax = "v1"
+
+// 机器票接口类型：OAuth2 client_credentials 换发 Bearer
+type (
+	MachineTokenReq {
+		ClientId     string `json:"clientId"` // 调用方 client_id
+		ClientSecret string `json:"clientSecret"` // 调用方 client_secret
+	}
+	MachineTokenRes {
+		AccessToken string `json:"accessToken"` // Bearer 令牌
+		TokenType   string `json:"tokenType"` // 固定 Bearer
+		ExpiresIn   int64  `json:"expiresIn"` // 有效期（秒）
+	}
+)
+
+// 机器票换发：凭 client_secret 鉴权，不挂 jwt / InternalToken
+@server (
+	group: machine
+)
+service social {
+	@doc "机器票换发：校验 clientId/clientSecret 后签发受众为 social:internal 的 Bearer"
+	@handler MachineToken
+	post /beaver-social/api/social/machine/v1/token (MachineTokenReq) returns (MachineTokenRes)
+}

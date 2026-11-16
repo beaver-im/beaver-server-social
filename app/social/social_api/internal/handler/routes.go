@@ -224,17 +224,6 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	)
 
 	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 机器票换发：校验 clientId/clientSecret 后签发受众为 social:internal 的 Bearer
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/social/machine/v1/token",
-				Handler: machine.MachineTokenHandler(serverCtx),
-			},
-		},
-	)
-
-	server.AddRoutes(
 		rest.WithMiddlewares(
 			[]rest.Middleware{serverCtx.InternalToken},
 			[]rest.Route{
@@ -338,6 +327,17 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 				},
 			}...,
 		),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 机器票换发：校验 clientId/clientSecret 后签发受众为 social:internal 的 Bearer
+				Method:  http.MethodPost,
+				Path:    "/beaver-social/api/social/machine/v1/token",
+				Handler: machine.MachineTokenHandler(serverCtx),
+			},
+		},
 	)
 
 	server.AddRoutes(

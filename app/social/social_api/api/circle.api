@@ -1,7 +1,5 @@
 syntax = "v1"
 
-import "moment.api"
-
 // 创建圈子接口类型
 type (
 	CreateCircleReq {

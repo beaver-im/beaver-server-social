@@ -1,28 +1,8 @@
-// 入口只导入链头，各模块 api 依次单链导入：goctl 1.10 解析多 import 时按 map 迭代，
-// 单链可保证 routes.go 生成顺序稳定（幂等）。
+// 所有模块 api 在根入口统一导入；子文件之间不再互相 import。
 import "api/circle.api"
-
-// 机器票接口类型：OAuth2 client_credentials 换发 Bearer
-type (
-	MachineTokenReq {
-		ClientId     string `json:"clientId"` // 调用方 client_id
-		ClientSecret string `json:"clientSecret"` // 调用方 client_secret
-	}
-	MachineTokenRes {
-		AccessToken string `json:"accessToken"` // Bearer 令牌
-		TokenType   string `json:"tokenType"` // 固定 Bearer
-		ExpiresIn   int64  `json:"expiresIn"` // 有效期（秒）
-	}
-)
-
-// 机器票换发：凭 client_secret 鉴权，不挂 jwt / InternalToken
-@server (
-	group: machine
-)
-service social {
-	@doc "机器票换发：校验 clientId/clientSecret 后签发受众为 social:internal 的 Bearer"
-	@handler MachineToken
-	post /beaver-social/api/social/machine/v1/token (MachineTokenReq) returns (MachineTokenRes)
-}
+import "api/moment.api"
+import "api/post.api"
+import "api/comment.api"
+import "api/machine.api"
 
 // goctl api go -api social_api.api -dir . --home ../../../template

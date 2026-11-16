@@ -12,10 +12,10 @@ import (
 //
 // 建圈、加圈后要有一个会话承载圈子消息；Beaver 网关按 conversation_id 幂等，重复调用不会建两个。
 func InitializeConversation(ctx context.Context, header http.Header, body *servertype.InitializeConversationReq) (*servertype.InitializeConversationRes, error) {
-	return Post[servertype.InitializeConversationRes](ctx, commonconfig.BeaverUrl+"/api/chat/v1/initialize_conversation", header, body)
+	return Post[servertype.InitializeConversationRes](ctx, commonconfig.BeaverUrl+"/beaver/api/chat/machine/v1/initialize_conversation", header, body)
 }
 
 // SendNotificationMessage 发会话内系统通知（Beaver 网关 /api/chat/v1/send_notification_message）。
 func SendNotificationMessage(ctx context.Context, header http.Header, body *servertype.SendNotificationMessageReq) (*servertype.SendNotificationMessageRes, error) {
-	return Post[servertype.SendNotificationMessageRes](ctx, commonconfig.BeaverUrl+"/api/chat/v1/send_notification_message", header, body)
+	return Post[servertype.SendNotificationMessageRes](ctx, commonconfig.BeaverUrl+"/beaver/api/chat/machine/v1/send_notification_message", header, body)
 }

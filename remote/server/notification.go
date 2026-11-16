@@ -12,5 +12,5 @@ import (
 //
 // 动态被评论/点赞时投一条事件，由 Beaver 网关负责去重、合并与推送到端；本仓不做重试。
 func PushEvent(ctx context.Context, header http.Header, body *servertype.PushEventReq) (*servertype.PushEventRes, error) {
-	return Post[servertype.PushEventRes](ctx, commonconfig.BeaverUrl+"/api/notification/v1/push_event", header, body)
+	return Post[servertype.PushEventRes](ctx, commonconfig.BeaverUrl+"/beaver/api/notification/machine/v1/push_event", header, body)
 }
