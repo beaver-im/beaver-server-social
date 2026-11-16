@@ -22,7 +22,7 @@
 package social_models
 
 import (
-	"github.com/wsrh8888/beaver-server-social/pkg/common/models"
+	"beaver/common/models"
 )
 
 /**

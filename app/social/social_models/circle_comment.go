@@ -21,7 +21,7 @@
 
 package social_models
 
-import "github.com/wsrh8888/beaver-server-social/pkg/common/models"
+import "beaver/common/models"
 
 // CircleCommentModel 圈子帖子评论表
 type CircleCommentModel struct {

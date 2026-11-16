@@ -26,9 +26,9 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/wsrh8888/beaver-server-social/pkg/app/notification/notification_models/notification"
-	beaverlog "github.com/wsrh8888/beaver-server-social/pkg/utils/beaverlog"
-	"github.com/wsrh8888/beaver-server-social/pkg/utils/beaverlog/model"
+	"beaver/app/notification/notification_models/notification"
+	beaverlog "beaver/utils/beaverlog"
+	"beaver/utils/beaverlog/model"
 
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"

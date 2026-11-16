@@ -26,9 +26,9 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/wsrh8888/beaver-server-social/pkg/common/models/ctype"
-	beaverlog "github.com/wsrh8888/beaver-server-social/pkg/utils/beaverlog"
-	"github.com/wsrh8888/beaver-server-social/pkg/utils/beaverlog/model"
+	"beaver/common/models/ctype"
+	beaverlog "beaver/utils/beaverlog"
+	"beaver/utils/beaverlog/model"
 
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"

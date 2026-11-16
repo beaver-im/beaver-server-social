@@ -26,7 +26,7 @@ import (
 	"fmt"
 	"strings"
 
-	beaverlog "github.com/wsrh8888/beaver-server-social/pkg/utils/beaverlog"
+	beaverlog "beaver/utils/beaverlog"
 
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"

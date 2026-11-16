@@ -24,8 +24,8 @@ package post
 import (
 	"context"
 
-	beaverlog "github.com/wsrh8888/beaver-server-social/pkg/utils/beaverlog"
-	"github.com/wsrh8888/beaver-server-social/pkg/utils/beaverlog/model"
+	beaverlog "beaver/utils/beaverlog"
+	"beaver/utils/beaverlog/model"
 
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"

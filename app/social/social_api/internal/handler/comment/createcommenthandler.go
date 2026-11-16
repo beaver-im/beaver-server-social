@@ -22,7 +22,7 @@
 package handler
 
 import (
-	"github.com/wsrh8888/beaver-server-social/pkg/common/response"
+	"beaver/common/response"
 	logic "github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/logic/comment"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
