@@ -22,7 +22,6 @@
 package feed
 
 import (
-	"beaver/common/identity"
 	"context"
 	"fmt"
 
@@ -51,7 +50,7 @@ func NewDeleteMomentLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Dele
 func (l *DeleteMomentLogic) DeleteMoment(req *types.DeleteMomentReq) (resp *types.DeleteMomentRes, err error) {
 	// 检查动态是否存在以及用户是否有权限删除该动态
 	var moment social_models.MomentModel
-	if err := l.svcCtx.MomentDB.Where("id = ? AND user_id = ?", req.MomentID, identity.UserID(l.ctx)).First(&moment).Error; err != nil {
+	if err := l.svcCtx.MomentDB.Where("id = ? AND user_id = ?", req.MomentID, req.UserID).First(&moment).Error; err != nil {
 		return nil, fmt.Errorf("删除失败")
 	}
 
@@ -65,7 +64,7 @@ func (l *DeleteMomentLogic) DeleteMoment(req *types.DeleteMomentReq) (resp *type
 		Text: "朋友圈删除成功",
 		Data: map[string]interface{}{
 			"momentId": req.MomentID,
-			"userId":   identity.UserID(l.ctx),
+			"userId":   req.UserID,
 		},
 	})
 	return resp, nil

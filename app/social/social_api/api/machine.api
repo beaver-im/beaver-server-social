@@ -13,7 +13,7 @@ type (
 	}
 )
 
-// 机器票换发：凭 client_secret 鉴权，不挂 jwt / InternalToken
+// 机器票换发：凭 client_secret 鉴权，不挂任何验票中间件
 @server (
 	group: machine
 )

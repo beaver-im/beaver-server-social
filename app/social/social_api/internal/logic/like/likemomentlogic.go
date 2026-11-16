@@ -22,7 +22,6 @@
 package like
 
 import (
-	"beaver/common/identity"
 	"context"
 	"encoding/json"
 	"errors"
@@ -72,11 +71,11 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 		like = social_models.MomentLikeModel{
 			LikeID:   uuid.New().String(),
 			MomentID: req.MomentID,
-			UserID:   identity.UserID(l.ctx),
+			UserID:   req.UserID,
 		}
 
 		// 检查是否已点赞
-		result := l.svcCtx.MomentDB.Where("moment_id = ? AND user_id = ?", req.MomentID, identity.UserID(l.ctx)).First(&like)
+		result := l.svcCtx.MomentDB.Where("moment_id = ? AND user_id = ?", req.MomentID, req.UserID).First(&like)
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 			// 未找到记录，进行点赞
 			if err := l.svcCtx.MomentDB.Create(&like).Error; err != nil {
@@ -102,7 +101,7 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 	} else {
 		// 取消点赞操作（软删除）
 		var existing social_models.MomentLikeModel
-		res := l.svcCtx.MomentDB.Where("moment_id = ? AND user_id = ? AND is_deleted = false", req.MomentID, identity.UserID(l.ctx)).First(&existing)
+		res := l.svcCtx.MomentDB.Where("moment_id = ? AND user_id = ? AND is_deleted = false", req.MomentID, req.UserID).First(&existing)
 		if errors.Is(res.Error, gorm.ErrRecordNotFound) {
 			return &types.LikeMomentRes{}, nil
 		}
@@ -118,13 +117,13 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 	// 异步推送通知
 	go func() {
 		// 作者等于自己则不推
-		if moment.UserID == "" || moment.UserID == identity.UserID(l.ctx) {
+		if moment.UserID == "" || moment.UserID == req.UserID {
 			return
 		}
 		payload, _ := json.Marshal(map[string]interface{}{
 			"momentId": req.MomentID,
 			"likeId":   likeId,
-			"userId":   identity.UserID(l.ctx),
+			"userId":   req.UserID,
 			"status":   req.Status,
 		})
 		eventType := notification_models.EventTypeMomentLike
@@ -134,7 +133,7 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 		_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 			EventType:   eventType,
 			Category:    notification_models.CategoryMoment,
-			FromUserId:  identity.UserID(l.ctx),
+			FromUserId:  req.UserID,
 			TargetId:    req.MomentID,
 			TargetType:  notification_models.TargetTypeMoment,
 			PayloadJson: string(payload),
@@ -142,7 +141,7 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 			DedupHash:   likeId + "_" + eventType,
 		})
 		if err != nil {
-			l.logger.Error(model.LogMsg{Text: "推送点赞通知失败", Data: map[string]interface{}{"momentId": req.MomentID, "userId": identity.UserID(l.ctx), "status": req.Status, "err": err.Error()}})
+			l.logger.Error(model.LogMsg{Text: "推送点赞通知失败", Data: map[string]interface{}{"momentId": req.MomentID, "userId": req.UserID, "status": req.Status, "err": err.Error()}})
 		}
 	}()
 
@@ -150,7 +149,7 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 		Text: "朋友圈点赞操作成功",
 		Data: map[string]interface{}{
 			"momentId": req.MomentID,
-			"userId":   identity.UserID(l.ctx),
+			"userId":   req.UserID,
 			"status":   req.Status,
 		},
 	})

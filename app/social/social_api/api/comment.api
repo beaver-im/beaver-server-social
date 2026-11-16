@@ -3,6 +3,7 @@ syntax = "v1"
 // 发布评论接口类型
 type (
 	CreateCommentReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		PostID           string `json:"postId"` // 帖子ID
 		Content          string `json:"content"` // 评论内容
 		ParentID         string `json:"parentId,optional"` // 父评论ID，空表示一级评论
@@ -25,6 +26,7 @@ type (
 // 获取帖子评论列表接口类型
 type (
 	GetCommentListReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		PostID   string `form:"postId"` // 帖子ID
 		ParentID string `form:"parentId,optional"` // 父评论ID，查询其子回复
 		Page     int    `form:"page"` // 页码
@@ -52,6 +54,7 @@ type (
 // 删除评论接口类型
 type (
 	DeleteCommentReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CommentID string `form:"commentId"` // 评论ID
 	}
 	DeleteCommentRes {}
@@ -59,7 +62,7 @@ type (
 
 @server (
 	group: comment
-	jwt: Auth
+	middleware: JwtS2s
 )
 service social {
 	@doc "发布评论"

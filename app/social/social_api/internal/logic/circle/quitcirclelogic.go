@@ -22,7 +22,6 @@
 package circle
 
 import (
-	"beaver/common/identity"
 	"context"
 	"fmt"
 
@@ -50,7 +49,7 @@ func NewQuitCircleLogic(ctx context.Context, svcCtx *svc.ServiceContext) *QuitCi
 
 func (l *QuitCircleLogic) QuitCircle(req *types.QuitCircleReq) (resp *types.QuitCircleRes, err error) {
 	var member social_models.CircleMemberModel
-	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&member).Error; err != nil {
+	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&member).Error; err != nil {
 		return nil, fmt.Errorf("你不是该圈子成员")
 	}
 	if member.Role == 1 {
@@ -58,7 +57,7 @@ func (l *QuitCircleLogic) QuitCircle(req *types.QuitCircleReq) (resp *types.Quit
 	}
 
 	if err = l.svcCtx.DB.Delete(&member).Error; err != nil {
-		l.logger.Error(model.LogMsg{Text: "退出圈子失败", Data: map[string]any{"circleId": req.CircleID, "userId": identity.UserID(l.ctx), "err": err.Error()}})
+		l.logger.Error(model.LogMsg{Text: "退出圈子失败", Data: map[string]any{"circleId": req.CircleID, "userId": req.UserID, "err": err.Error()}})
 		return nil, fmt.Errorf("退出圈子失败: %v", err)
 	}
 
@@ -68,7 +67,7 @@ func (l *QuitCircleLogic) QuitCircle(req *types.QuitCircleReq) (resp *types.Quit
 		Where("circle_id = ?", req.CircleID).
 		Update("version", circleVersion)
 
-	l.logger.Info(model.LogMsg{Text: "退出圈子成功", Data: map[string]interface{}{"circleId": req.CircleID, "userId": identity.UserID(l.ctx)}})
+	l.logger.Info(model.LogMsg{Text: "退出圈子成功", Data: map[string]interface{}{"circleId": req.CircleID, "userId": req.UserID}})
 
 	return &types.QuitCircleRes{}, nil
 }

@@ -22,7 +22,6 @@
 package feed
 
 import (
-	"beaver/common/identity"
 	"context"
 	"fmt"
 	"strings"
@@ -58,7 +57,7 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 	// 构造MomentModel实例
 	momentID := uuid.New().String()
 	moment := social_models.MomentModel{
-		UserID:     identity.UserID(l.ctx),
+		UserID:     req.UserID,
 		Content:    req.Content,
 		MomentID:   momentID,
 		Files:      convertFiles(req.Files),
@@ -75,12 +74,12 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 	userName := ""
 	avatar := ""
 	userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
-		UserIdList: []string{identity.UserID(l.ctx)},
+		UserIdList: []string{req.UserID},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user info: %v", err)
 	}
-	if info := userResp.UserInfo[identity.UserID(l.ctx)]; info != nil {
+	if info := userResp.UserInfo[req.UserID]; info != nil {
 		userName = info.NickName
 		avatar = info.Avatar
 	}
@@ -88,7 +87,7 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 	// 构造响应数据
 	resp = &types.CreateMomentRes{
 		Id:           momentID,
-		UserID:       identity.UserID(l.ctx),
+		UserID:       req.UserID,
 		UserName:     userName,
 		Avatar:       avatar,
 		Content:      moment.Content,
@@ -105,7 +104,7 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 		Text: "朋友圈发布成功",
 		Data: map[string]interface{}{
 			"momentId": momentID,
-			"userId":   identity.UserID(l.ctx),
+			"userId":   req.UserID,
 		},
 	})
 

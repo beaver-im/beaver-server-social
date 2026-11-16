@@ -22,7 +22,6 @@
 package comment
 
 import (
-	"beaver/common/identity"
 	"context"
 	"encoding/json"
 	"errors"
@@ -110,7 +109,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 	comment := social_models.MomentCommentModel{
 		CommentID:        uuid.New().String(),
 		MomentID:         req.MomentID,
-		UserID:           identity.UserID(l.ctx),
+		UserID:           req.UserID,
 		Content:          content,
 		ParentID:         parentId,
 		ReplyToCommentID: replyToCommentId,
@@ -130,7 +129,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 	// 查询用户信息用于展示昵称和头像
 	var userName, avatar string
 	replyToUserName := ""
-	userIdList := []string{identity.UserID(l.ctx)}
+	userIdList := []string{req.UserID}
 	if targetComment.UserID != "" {
 		userIdList = append(userIdList, targetComment.UserID)
 	}
@@ -140,7 +139,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 			UserIdList: userIdList,
 		})
 		if err == nil && userResp.UserInfo != nil {
-			if info := userResp.UserInfo[identity.UserID(l.ctx)]; info != nil {
+			if info := userResp.UserInfo[req.UserID]; info != nil {
 				userName = info.NickName
 				avatar = info.Avatar
 			}
@@ -176,11 +175,11 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 		payload, _ := json.Marshal(payloadMap)
 
 		// 通知动态作者（评论）
-		if moment.UserID != "" && moment.UserID != identity.UserID(l.ctx) {
+		if moment.UserID != "" && moment.UserID != req.UserID {
 			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 				EventType:   notification_models.EventTypeMomentComment,
 				Category:    notification_models.CategoryMoment,
-				FromUserId:  identity.UserID(l.ctx),
+				FromUserId:  req.UserID,
 				TargetId:    req.MomentID,
 				TargetType:  notification_models.TargetTypeMoment,
 				PayloadJson: string(payload),
@@ -193,11 +192,11 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 		}
 
 		// 通知被回复的评论作者（回复）
-		if targetComment.UserID != "" && targetComment.UserID != identity.UserID(l.ctx) && targetComment.UserID != moment.UserID {
+		if targetComment.UserID != "" && targetComment.UserID != req.UserID && targetComment.UserID != moment.UserID {
 			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 				EventType:   notification_models.EventTypeMomentCommentReply,
 				Category:    notification_models.CategoryMoment,
-				FromUserId:  identity.UserID(l.ctx),
+				FromUserId:  req.UserID,
 				TargetId:    targetComment.CommentID,
 				TargetType:  notification_models.TargetTypeMomentComment,
 				PayloadJson: string(payload),
@@ -215,7 +214,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 		Data: map[string]interface{}{
 			"momentId":  req.MomentID,
 			"commentId": comment.CommentID,
-			"userId":    identity.UserID(l.ctx),
+			"userId":    req.UserID,
 		},
 	})
 

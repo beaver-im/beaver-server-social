@@ -3,6 +3,7 @@ syntax = "v1"
 // 创建圈子接口类型
 type (
 	CreateCircleReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Name        string `json:"name"` // 圈子名称
 		Description string `json:"description,optional"` // 圈子简介
 		Avatar      string `json:"avatar,optional"` // 圈子头像
@@ -22,6 +23,7 @@ type (
 // 获取圈子详情接口类型
 type (
 	GetCircleDetailReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CircleID string `form:"circleId"` // 圈子ID
 	}
 	GetCircleDetailRes {
@@ -42,6 +44,7 @@ type (
 // 更新圈子信息接口类型
 type (
 	UpdateCircleReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CircleID    string `json:"circleId"` // 圈子ID
 		Name        string `json:"name,optional"` // 圈子名称
 		Description string `json:"description,optional"` // 圈子简介
@@ -54,6 +57,7 @@ type (
 // 解散圈子接口类型
 type (
 	DeleteCircleReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CircleID string `form:"circleId"` // 圈子ID
 	}
 	DeleteCircleRes {}
@@ -62,6 +66,7 @@ type (
 // 加入圈子接口类型
 type (
 	JoinCircleReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CircleID   string `json:"circleId,optional"` // 圈子ID（有 inviteCode 时可空）
 		Reason     string `json:"reason,optional"` // 申请理由（审批加入时填写）
 		InviteCode string `json:"inviteCode,optional"` // 邀请短码（从 inviteUrl 解析）
@@ -75,6 +80,7 @@ type (
 // 退出圈子接口类型
 type (
 	QuitCircleReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CircleID string `json:"circleId"` // 圈子ID
 	}
 	QuitCircleRes {}
@@ -83,6 +89,7 @@ type (
 // 处理加圈申请接口类型
 type (
 	HandleJoinRequestReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		RequestID string `json:"requestId"` // 申请记录ID
 		Status    int8   `json:"status"` // 处理结果：1=通过 2=拒绝
 	}
@@ -92,6 +99,7 @@ type (
 // 获取加圈申请列表接口类型
 type (
 	GetJoinRequestListReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CircleID string `form:"circleId"` // 圈子ID
 		Page     int    `form:"page"` // 页码
 		Limit    int    `form:"limit"` // 每页数量
@@ -113,6 +121,7 @@ type (
 // 获取我加入的圈子列表接口类型
 type (
 	GetMyCircleListReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Page   int    `form:"page"` // 页码
 		Limit  int    `form:"limit"` // 每页数量
 	}
@@ -133,6 +142,7 @@ type (
 // 搜索圈子接口类型
 type (
 	SearchCircleReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Keywords string `form:"keywords"` // 搜索关键词
 		Page     int    `form:"page"` // 页码
 		Limit    int    `form:"limit"` // 每页数量
@@ -155,6 +165,7 @@ type (
 // 圈子同步接口类型
 type (
 	CircleSyncReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Version int64  `json:"version"` // 本地版本号，服务端返回大于此版本的变更
 	}
 	CircleSyncItem {
@@ -173,6 +184,7 @@ type (
 // 获取圈子成员列表接口类型
 type (
 	GetCircleMembersReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CircleID string `form:"circleId"` // 圈子ID
 		Page     int    `form:"page"` // 页码
 		Limit    int    `form:"limit"` // 每页数量
@@ -192,6 +204,7 @@ type (
 // 邀请成员加入圈子接口类型
 type (
 	InviteCircleMembersReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CircleID string   `json:"circleId"` // 圈子ID
 		UserIds  []string `json:"userIds"` // 被邀请用户ID列表
 	}
@@ -201,6 +214,7 @@ type (
 // 移除圈子成员接口类型
 type (
 	RemoveCircleMembersReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		CircleID string   `json:"circleId"` // 圈子ID
 		UserIds  []string `json:"userIds"` // 被移除用户ID列表
 	}
@@ -210,6 +224,7 @@ type (
 // 解析圈子邀请链接
 type (
 	ResolveCircleInviteReq {
+		UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
 		Code   string `form:"code"` // 邀请短码
 	}
 	ResolveCircleInviteRes {
@@ -381,7 +396,7 @@ type (
 
 @server (
 	group: circle
-	jwt: Auth
+	middleware: JwtS2s
 )
 service social {
 	@doc "创建圈子"
@@ -445,10 +460,10 @@ service social {
 	post /beaver-social/api/circle/circle/v1/member_remove (RemoveCircleMembersReq) returns (RemoveCircleMembersRes)
 }
 
-// 圈子机器面：S2S 调用方带 InternalToken 签发的 Bearer 访问，无终端用户身份
+// 圈子机器面：S2S 调用方带 S2S 机器票 访问，无终端用户身份
 @server (
 	group: machine
-	middleware: InternalToken
+	middleware: JwtS2s
 )
 service social {
 	@doc "机器面：查询圈子列表"

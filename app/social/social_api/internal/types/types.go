@@ -32,7 +32,8 @@ type CircleSyncItem struct {
 }
 
 type CircleSyncReq struct {
-	Version int64 `json:"version"` // 本地版本号，服务端返回大于此版本的变更
+	UserID  string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	Version int64  `json:"version"`          // 本地版本号，服务端返回大于此版本的变更
 }
 
 type CircleSyncRes struct {
@@ -40,6 +41,7 @@ type CircleSyncRes struct {
 }
 
 type CreateCircleReq struct {
+	UserID      string `header:"Beaver-User-Id"`     // 当前用户ID（网关注入的可信身份头）
 	Name        string `json:"name"`                 // 圈子名称
 	Description string `json:"description,optional"` // 圈子简介
 	Avatar      string `json:"avatar,optional"`      // 圈子头像
@@ -57,6 +59,7 @@ type CreateCircleRes struct {
 }
 
 type CreateCommentReq struct {
+	UserID           string `header:"Beaver-User-Id"`          // 当前用户ID（网关注入的可信身份头）
 	PostID           string `json:"postId"`                    // 帖子ID
 	Content          string `json:"content"`                   // 评论内容
 	ParentID         string `json:"parentId,optional"`         // 父评论ID，空表示一级评论
@@ -82,6 +85,7 @@ type CreateFileInfo struct {
 }
 
 type CreateMomentCommentReq struct {
+	UserID           string `header:"Beaver-User-Id"`  // 当前用户ID（网关注入的可信身份头）
 	MomentID         string `json:"momentId"`          // 动态ID
 	Content          string `json:"content"`           // 评论内容
 	ParentId         string `json:"parentId,optional"` // 父评论ID，空表示对动态的一级评论
@@ -106,6 +110,7 @@ type CreateMomentFileInfo struct {
 }
 
 type CreateMomentReq struct {
+	UserID     string           `header:"Beaver-User-Id"`    // 当前用户ID（网关注入的可信身份头）
 	Content    string           `json:"content"`             // 动态内容
 	Files      []CreateFileInfo `json:"files"`               // 文件信息列表
 	Visibility int64            `json:"visibility,optional"` // 可见性：0=所有人（默认）1=仅好友 2=仅自己
@@ -134,9 +139,10 @@ type CreatePostFileInfo struct {
 }
 
 type CreatePostReq struct {
-	CircleID string               `json:"circleId"`       // 圈子ID
-	Content  string               `json:"content"`        // 帖子内容
-	Files    []CreatePostFileInfo `json:"files,optional"` // 附件列表
+	UserID   string               `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CircleID string               `json:"circleId"`         // 圈子ID
+	Content  string               `json:"content"`          // 帖子内容
+	Files    []CreatePostFileInfo `json:"files,optional"`   // 附件列表
 }
 
 type CreatePostRes struct {
@@ -150,35 +156,40 @@ type CreatePostRes struct {
 }
 
 type DeleteCircleReq struct {
-	CircleID string `form:"circleId"` // 圈子ID
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CircleID string `form:"circleId"`         // 圈子ID
 }
 
 type DeleteCircleRes struct {
 }
 
 type DeleteCommentReq struct {
-	CommentID string `form:"commentId"` // 评论ID
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CommentID string `form:"commentId"`        // 评论ID
 }
 
 type DeleteCommentRes struct {
 }
 
 type DeleteMomentReq struct {
-	MomentID string `form:"momentId"` // 动态ID
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	MomentID string `form:"momentId"`         // 动态ID
 }
 
 type DeleteMomentRes struct {
 }
 
 type DeletePostReq struct {
-	PostID string `form:"postId"` // 帖子ID
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	PostID string `form:"postId"`           // 帖子ID
 }
 
 type DeletePostRes struct {
 }
 
 type GetCircleDetailReq struct {
-	CircleID string `form:"circleId"` // 圈子ID
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CircleID string `form:"circleId"`         // 圈子ID
 }
 
 type GetCircleDetailRes struct {
@@ -203,9 +214,10 @@ type GetCircleMembersItem struct {
 }
 
 type GetCircleMembersReq struct {
-	CircleID string `form:"circleId"` // 圈子ID
-	Page     int    `form:"page"`     // 页码
-	Limit    int    `form:"limit"`    // 每页数量
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CircleID string `form:"circleId"`         // 圈子ID
+	Page     int    `form:"page"`             // 页码
+	Limit    int    `form:"limit"`            // 每页数量
 }
 
 type GetCircleMembersRes struct {
@@ -228,6 +240,7 @@ type GetCommentListItem struct {
 }
 
 type GetCommentListReq struct {
+	UserID   string `header:"Beaver-User-Id"`  // 当前用户ID（网关注入的可信身份头）
 	PostID   string `form:"postId"`            // 帖子ID
 	ParentID string `form:"parentId,optional"` // 父评论ID，查询其子回复
 	Page     int    `form:"page"`              // 页码
@@ -249,9 +262,10 @@ type GetJoinRequestListItem struct {
 }
 
 type GetJoinRequestListReq struct {
-	CircleID string `form:"circleId"` // 圈子ID
-	Page     int    `form:"page"`     // 页码
-	Limit    int    `form:"limit"`    // 每页数量
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CircleID string `form:"circleId"`         // 圈子ID
+	Page     int    `form:"page"`             // 页码
+	Limit    int    `form:"limit"`            // 每页数量
 }
 
 type GetJoinRequestListRes struct {
@@ -274,6 +288,7 @@ type GetMomentCommentsInfo struct {
 }
 
 type GetMomentCommentsReq struct {
+	UserID   string `header:"Beaver-User-Id"`  // 当前用户ID（网关注入的可信身份头）
 	MomentID string `json:"momentId"`          // 动态ID
 	ParentId string `json:"parentId,optional"` // 可选：顶层评论ID，查询其子回复
 	Page     int    `json:"page"`              // 页码
@@ -313,7 +328,8 @@ type GetMomentDetailLikeInfo struct {
 }
 
 type GetMomentDetailReq struct {
-	MomentID string `json:"momentId"` // 动态ID
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	MomentID string `json:"momentId"`         // 动态ID
 }
 
 type GetMomentDetailRes struct {
@@ -340,9 +356,10 @@ type GetMomentLikesInfo struct {
 }
 
 type GetMomentLikesReq struct {
-	MomentID string `json:"momentId"` // 动态ID
-	Page     int    `json:"page"`     // 页码
-	Limit    int    `json:"limit"`    // 每页数量
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	MomentID string `json:"momentId"`         // 动态ID
+	Page     int    `json:"page"`             // 页码
+	Limit    int    `json:"limit"`            // 每页数量
 }
 
 type GetMomentLikesRes struct {
@@ -377,8 +394,9 @@ type GetMomentsLikeInfo struct {
 }
 
 type GetMomentsReq struct {
-	Page  int `json:"page"`  // 页码
-	Limit int `json:"limit"` // 每页数量
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	Page   int    `json:"page"`             // 页码
+	Limit  int    `json:"limit"`            // 每页数量
 }
 
 type GetMomentsRes struct {
@@ -387,8 +405,9 @@ type GetMomentsRes struct {
 }
 
 type GetMyCircleListReq struct {
-	Page  int `form:"page"`  // 页码
-	Limit int `form:"limit"` // 每页数量
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	Page   int    `form:"page"`             // 页码
+	Limit  int    `form:"limit"`            // 每页数量
 }
 
 type GetMyCircleListRes struct {
@@ -422,7 +441,8 @@ type GetPostDetailLikeInfo struct {
 }
 
 type GetPostDetailReq struct {
-	PostID string `form:"postId"` // 帖子ID
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	PostID string `form:"postId"`           // 帖子ID
 }
 
 type GetPostDetailRes struct {
@@ -450,9 +470,10 @@ type GetPostLikesInfo struct {
 }
 
 type GetPostLikesReq struct {
-	PostID string `form:"postId"` // 帖子ID
-	Page   int    `form:"page"`   // 页码
-	Limit  int    `form:"limit"`  // 每页数量
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	PostID string `form:"postId"`           // 帖子ID
+	Page   int    `form:"page"`             // 页码
+	Limit  int    `form:"limit"`            // 每页数量
 }
 
 type GetPostLikesRes struct {
@@ -474,9 +495,10 @@ type GetPostListFileInfo struct {
 }
 
 type GetPostListReq struct {
-	CircleID string `form:"circleId"` // 圈子ID
-	Page     int    `form:"page"`     // 页码
-	Limit    int    `form:"limit"`    // 每页数量
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CircleID string `form:"circleId"`         // 圈子ID
+	Page     int    `form:"page"`             // 页码
+	Limit    int    `form:"limit"`            // 每页数量
 }
 
 type GetPostListRes struct {
@@ -485,22 +507,25 @@ type GetPostListRes struct {
 }
 
 type HandleJoinRequestReq struct {
-	RequestID string `json:"requestId"` // 申请记录ID
-	Status    int8   `json:"status"`    // 处理结果：1=通过 2=拒绝
+	UserID    string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	RequestID string `json:"requestId"`        // 申请记录ID
+	Status    int8   `json:"status"`           // 处理结果：1=通过 2=拒绝
 }
 
 type HandleJoinRequestRes struct {
 }
 
 type InviteCircleMembersReq struct {
-	CircleID string   `json:"circleId"` // 圈子ID
-	UserIds  []string `json:"userIds"`  // 被邀请用户ID列表
+	UserID   string   `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CircleID string   `json:"circleId"`         // 圈子ID
+	UserIds  []string `json:"userIds"`          // 被邀请用户ID列表
 }
 
 type InviteCircleMembersRes struct {
 }
 
 type JoinCircleReq struct {
+	UserID     string `header:"Beaver-User-Id"`    // 当前用户ID（网关注入的可信身份头）
 	CircleID   string `json:"circleId,optional"`   // 圈子ID（有 inviteCode 时可空）
 	Reason     string `json:"reason,optional"`     // 申请理由（审批加入时填写）
 	InviteCode string `json:"inviteCode,optional"` // 邀请短码（从 inviteUrl 解析）
@@ -512,16 +537,18 @@ type JoinCircleRes struct {
 }
 
 type LikeMomentReq struct {
-	MomentID string `json:"momentId"` // 动态ID
-	Status   bool   `json:"status"`   // 点赞状态 true: 点赞 false: 取消点赞
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	MomentID string `json:"momentId"`         // 动态ID
+	Status   bool   `json:"status"`           // 点赞状态 true: 点赞 false: 取消点赞
 }
 
 type LikeMomentRes struct {
 }
 
 type LikePostReq struct {
-	PostID string `json:"postId"` // 帖子ID
-	Status bool   `json:"status"` // 点赞状态：true=点赞 false=取消点赞
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	PostID string `json:"postId"`           // 帖子ID
+	Status bool   `json:"status"`           // 点赞状态：true=点赞 false=取消点赞
 }
 
 type LikePostRes struct {
@@ -792,22 +819,25 @@ type PostListItem struct {
 }
 
 type QuitCircleReq struct {
-	CircleID string `json:"circleId"` // 圈子ID
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CircleID string `json:"circleId"`         // 圈子ID
 }
 
 type QuitCircleRes struct {
 }
 
 type RemoveCircleMembersReq struct {
-	CircleID string   `json:"circleId"` // 圈子ID
-	UserIds  []string `json:"userIds"`  // 被移除用户ID列表
+	UserID   string   `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	CircleID string   `json:"circleId"`         // 圈子ID
+	UserIds  []string `json:"userIds"`          // 被移除用户ID列表
 }
 
 type RemoveCircleMembersRes struct {
 }
 
 type ResolveCircleInviteReq struct {
-	Code string `form:"code"` // 邀请短码
+	UserID string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	Code   string `form:"code"`             // 邀请短码
 }
 
 type ResolveCircleInviteRes struct {
@@ -833,9 +863,10 @@ type SearchCircleItem struct {
 }
 
 type SearchCircleReq struct {
-	Keywords string `form:"keywords"` // 搜索关键词
-	Page     int    `form:"page"`     // 页码
-	Limit    int    `form:"limit"`    // 每页数量
+	UserID   string `header:"Beaver-User-Id"` // 当前用户ID（网关注入的可信身份头）
+	Keywords string `form:"keywords"`         // 搜索关键词
+	Page     int    `form:"page"`             // 页码
+	Limit    int    `form:"limit"`            // 每页数量
 }
 
 type SearchCircleRes struct {
@@ -844,6 +875,7 @@ type SearchCircleRes struct {
 }
 
 type UpdateCircleReq struct {
+	UserID      string `header:"Beaver-User-Id"`     // 当前用户ID（网关注入的可信身份头）
 	CircleID    string `json:"circleId"`             // 圈子ID
 	Name        string `json:"name,optional"`        // 圈子名称
 	Description string `json:"description,optional"` // 圈子简介

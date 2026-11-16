@@ -22,7 +22,6 @@
 package circle
 
 import (
-	"beaver/common/identity"
 	"context"
 
 	beaverlog "beaver/utils/beaverlog"
@@ -51,9 +50,9 @@ func (l *GetMyCircleListLogic) GetMyCircleList(req *types.GetMyCircleListReq) (r
 	var total int64
 
 	l.svcCtx.DB.Model(&social_models.CircleMemberModel{}).
-		Where("user_id = ?", identity.UserID(l.ctx)).
+		Where("user_id = ?", req.UserID).
 		Count(&total)
-	l.svcCtx.DB.Where("user_id = ?", identity.UserID(l.ctx)).
+	l.svcCtx.DB.Where("user_id = ?", req.UserID).
 		Offset((req.Page - 1) * req.Limit).
 		Limit(req.Limit).
 		Find(&members)

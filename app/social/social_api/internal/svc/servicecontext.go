@@ -29,8 +29,8 @@ import (
 	"beaver/utils/beaverlog"
 	"github.com/go-redis/redis"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/config"
+	appmiddleware "github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/middleware"
 	"github.com/wsrh8888/beaver-server-social/commonconfig"
-	"github.com/wsrh8888/beaver-server-social/middleware/jwt"
 	"github.com/wsrh8888/beaver-server-social/remote/server"
 	"github.com/zeromicro/go-zero/rest"
 	"gorm.io/gorm"
@@ -45,8 +45,8 @@ type ServiceContext struct {
 	// circle 模块专用：增量同步版本号生成器 + 消息队列。
 	VersionGen *versionPkg.VersionGenerator
 	RocketMQ   *corerocketmq.Client
-	// InternalToken 机器面（/social/api/{circle,moment}/machine/v1/*）共用的 S2S Bearer 验签闸门（受众 social:internal）。
-	InternalToken rest.Middleware
+	// JwtS2s 机器面（受众 social:internal），转发到仓根 jwt.NewJwtS2s。
+	JwtS2s rest.Middleware
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
@@ -74,7 +74,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		MomentDB:      momentDB,
 		Redis:         redisClient,
 		VersionGen:    versionPkg.NewVersionGenerator(redisClient, circleDB),
-		RocketMQ:      mqClient,
-		InternalToken: jwt.NewS2S(c.S2S.Secret, "social:internal"),
+		RocketMQ:  mqClient,
+		JwtS2s:    appmiddleware.NewJwtS2sMiddleware(c).Handle,
 	}
 }

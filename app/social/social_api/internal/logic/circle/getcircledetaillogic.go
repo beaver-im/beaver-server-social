@@ -22,7 +22,6 @@
 package circle
 
 import (
-	"beaver/common/identity"
 	"context"
 	"fmt"
 	"strings"
@@ -56,7 +55,7 @@ func (l *GetCircleDetailLogic) GetCircleDetail(req *types.GetCircleDetailReq) (r
 
 	role := int8(0)
 	var member social_models.CircleMemberModel
-	if l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&member).Error == nil {
+	if l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&member).Error == nil {
 		role = member.Role
 	}
 
@@ -77,7 +76,7 @@ func (l *GetCircleDetailLogic) GetCircleDetail(req *types.GetCircleDetailReq) (r
 		if e := l.svcCtx.DB.Where("circle_id = ? AND status = 1", circle.CircleID).Order("id asc").First(&invite).Error; e == nil {
 			domain := strings.TrimRight(strings.TrimSpace(l.svcCtx.Config.Domain), "/")
 			if domain != "" && invite.Token != "" {
-				resp.InviteUrl = fmt.Sprintf("%s/social/api/circle/circle/v1/invite_code?code=%s", domain, invite.Token)
+				resp.InviteUrl = fmt.Sprintf("%s/beaver-social/api/circle/circle/v1/invite_code?code=%s", domain, invite.Token)
 			}
 		}
 	}

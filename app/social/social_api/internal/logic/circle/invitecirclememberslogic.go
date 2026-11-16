@@ -22,7 +22,6 @@
 package circle
 
 import (
-	"beaver/common/identity"
 	"context"
 	"fmt"
 
@@ -64,7 +63,7 @@ func (l *InviteCircleMembersLogic) InviteCircleMembers(req *types.InviteCircleMe
 	}
 
 	var operator social_models.CircleMemberModel
-	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&operator).Error; err != nil {
+	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&operator).Error; err != nil {
 		return nil, fmt.Errorf("无权限")
 	}
 	if operator.Role > 2 {
@@ -73,7 +72,7 @@ func (l *InviteCircleMembersLogic) InviteCircleMembers(req *types.InviteCircleMe
 
 	addedUserIds := make([]string, 0, len(req.UserIds))
 	for _, userID := range req.UserIds {
-		if userID == "" || userID == identity.UserID(l.ctx) {
+		if userID == "" || userID == req.UserID {
 			continue
 		}
 		var existing social_models.CircleMemberModel
@@ -114,7 +113,7 @@ func (l *InviteCircleMembersLogic) InviteCircleMembers(req *types.InviteCircleMe
 			payload := map[string]interface{}{
 				"command":  wsCommandConst.CIRCLE_OPERATION,
 				"type":     wsTypeConst.CircleReceive,
-				"senderId": identity.UserID(l.ctx),
+				"senderId": req.UserID,
 				"targetId": targetID,
 				"body": map[string]interface{}{
 					"tables": []map[string]interface{}{

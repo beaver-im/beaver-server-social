@@ -22,7 +22,6 @@
 package circle
 
 import (
-	"beaver/common/identity"
 	"context"
 	"fmt"
 
@@ -66,7 +65,7 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 		Name:        req.Name,
 		Description: req.Description,
 		Avatar:      req.Avatar,
-		CreatorID:   identity.UserID(l.ctx),
+		CreatorID:   req.UserID,
 		JoinType:    req.JoinType,
 		Version:     circleVersion,
 	}
@@ -77,7 +76,7 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 	// 创建者自动成为圈主
 	member := social_models.CircleMemberModel{
 		CircleID: circleID,
-		UserID:   identity.UserID(l.ctx),
+		UserID:   req.UserID,
 		Role:     1,
 	}
 	if err = l.svcCtx.DB.Create(&member).Error; err != nil {
@@ -88,7 +87,7 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 	if err = l.svcCtx.DB.Create(&social_models.CircleInviteModel{
 		Token:     inviteCode,
 		CircleID:  circleID,
-		CreatorID: identity.UserID(l.ctx),
+		CreatorID: req.UserID,
 		ExpireAt:  0,
 		MaxUses:   0,
 		Status:    1,
@@ -104,7 +103,7 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 		_, initErr := server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
 			ConversationId: conversationID,
 			Type:           3,
-			UserIds:        []string{identity.UserID(l.ctx)},
+			UserIds:        []string{req.UserID},
 		})
 		if initErr != nil {
 			l.logger.Error(model.LogMsg{
@@ -117,8 +116,8 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 		_, notifyErr := server.SendNotificationMessage(ctx, nil, &servertype.SendNotificationMessageReq{
 			ConversationId: conversationID,
 			MessageType:    2,
-			Content:        fmt.Sprintf("%s 创建了圈子", identity.UserID(l.ctx)),
-			RelatedUserId:  identity.UserID(l.ctx),
+			Content:        fmt.Sprintf("%s 创建了圈子", req.UserID),
+			RelatedUserId:  req.UserID,
 		})
 		if notifyErr != nil {
 			l.logger.Error(model.LogMsg{
@@ -131,8 +130,8 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 		payload := map[string]interface{}{
 			"command":  wsCommandConst.CIRCLE_OPERATION,
 			"type":     wsTypeConst.CircleReceive,
-			"senderId": identity.UserID(l.ctx),
-			"targetId": identity.UserID(l.ctx),
+			"senderId": req.UserID,
+			"targetId": req.UserID,
 			"body": map[string]interface{}{
 				"tables": []map[string]interface{}{
 					{
@@ -158,7 +157,7 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 
 	l.logger.Info(model.LogMsg{
 		Text: "圈子创建成功",
-		Data: map[string]interface{}{"circleId": circleID, "userId": identity.UserID(l.ctx)},
+		Data: map[string]interface{}{"circleId": circleID, "userId": req.UserID},
 	})
 
 	return &types.CreateCircleRes{

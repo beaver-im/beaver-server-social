@@ -38,194 +38,215 @@ import (
 
 func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 创建圈子
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/circle/circle/v1/create",
-				Handler: circle.CreateCircleHandler(serverCtx),
-			},
-			{
-				// 解散圈子（圈主）
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/circle/circle/v1/delete",
-				Handler: circle.DeleteCircleHandler(serverCtx),
-			},
-			{
-				// 获取圈子详情
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/circle/circle/v1/detail",
-				Handler: circle.GetCircleDetailHandler(serverCtx),
-			},
-			{
-				// 邀请成员加入圈子（圈主/管理员）
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/circle/circle/v1/invite",
-				Handler: circle.InviteCircleMembersHandler(serverCtx),
-			},
-			{
-				// 解析圈子邀请链接
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/circle/circle/v1/invite_code",
-				Handler: circle.ResolveCircleInviteHandler(serverCtx),
-			},
-			{
-				// 加入圈子
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/circle/circle/v1/join",
-				Handler: circle.JoinCircleHandler(serverCtx),
-			},
-			{
-				// 处理加圈申请（圈主/管理员）
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/circle/circle/v1/join_request_handle",
-				Handler: circle.HandleJoinRequestHandler(serverCtx),
-			},
-			{
-				// 获取加圈申请列表（圈主/管理员）
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/circle/circle/v1/join_request_list",
-				Handler: circle.GetJoinRequestListHandler(serverCtx),
-			},
-			{
-				// 移除圈子成员（圈主/管理员）
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/circle/circle/v1/member_remove",
-				Handler: circle.RemoveCircleMembersHandler(serverCtx),
-			},
-			{
-				// 获取圈子成员列表
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/circle/circle/v1/members",
-				Handler: circle.GetCircleMembersHandler(serverCtx),
-			},
-			{
-				// 获取我加入的圈子列表
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/circle/circle/v1/mine",
-				Handler: circle.GetMyCircleListHandler(serverCtx),
-			},
-			{
-				// 退出圈子
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/circle/circle/v1/quit",
-				Handler: circle.QuitCircleHandler(serverCtx),
-			},
-			{
-				// 搜索圈子
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/circle/circle/v1/search",
-				Handler: circle.SearchCircleHandler(serverCtx),
-			},
-			{
-				// 圈子数据同步
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/circle/circle/v1/sync",
-				Handler: circle.CircleSyncHandler(serverCtx),
-			},
-			{
-				// 更新圈子信息（圈主/管理员）
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/circle/circle/v1/update",
-				Handler: circle.UpdateCircleHandler(serverCtx),
-			},
-		},
-		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
-	)
-
-	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 发表动态评论
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/moment/comment/v1/create",
-				Handler: comment.CreateMomentCommentHandler(serverCtx),
-			},
-			{
-				// 获取动态评论列表（分页）
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/moment/comment/v1/list",
-				Handler: comment.GetMomentCommentsHandler(serverCtx),
-			},
-		},
-		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
-	)
-
-	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 发布评论
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/comment/comment/v1/create",
-				Handler: comment.CreateCommentHandler(serverCtx),
-			},
-			{
-				// 删除评论（评论人或圈主/管理员）
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/comment/comment/v1/delete",
-				Handler: comment.DeleteCommentHandler(serverCtx),
-			},
-			{
-				// 获取帖子评论列表
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/comment/comment/v1/list",
-				Handler: comment.GetCommentListHandler(serverCtx),
-			},
-		},
-		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
-	)
-
-	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 创建动态
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/moment/feed/v1/create",
-				Handler: feed.CreateMomentHandler(serverCtx),
-			},
-			{
-				// 删除动态
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/moment/feed/v1/delete",
-				Handler: feed.DeleteMomentHandler(serverCtx),
-			},
-			{
-				// 获取动态详情（包含更多评论和点赞）
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/moment/feed/v1/detail",
-				Handler: feed.GetMomentDetailHandler(serverCtx),
-			},
-			{
-				// 获取自己和好友的动态列表（只返回部分评论和点赞）
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/moment/feed/v1/list",
-				Handler: feed.GetMomentsListHandler(serverCtx),
-			},
-		},
-		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
-	)
-
-	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 获取动态点赞列表（分页）
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/moment/like/v1/list",
-				Handler: like.GetMomentLikesHandler(serverCtx),
-			},
-			{
-				// 点赞/取消点赞
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/moment/like/v1/set",
-				Handler: like.LikeMomentHandler(serverCtx),
-			},
-		},
-		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 创建圈子
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/circle/circle/v1/create",
+					Handler: circle.CreateCircleHandler(serverCtx),
+				},
+				{
+					// 解散圈子（圈主）
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/circle/circle/v1/delete",
+					Handler: circle.DeleteCircleHandler(serverCtx),
+				},
+				{
+					// 获取圈子详情
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/circle/circle/v1/detail",
+					Handler: circle.GetCircleDetailHandler(serverCtx),
+				},
+				{
+					// 邀请成员加入圈子（圈主/管理员）
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/circle/circle/v1/invite",
+					Handler: circle.InviteCircleMembersHandler(serverCtx),
+				},
+				{
+					// 解析圈子邀请链接
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/circle/circle/v1/invite_code",
+					Handler: circle.ResolveCircleInviteHandler(serverCtx),
+				},
+				{
+					// 加入圈子
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/circle/circle/v1/join",
+					Handler: circle.JoinCircleHandler(serverCtx),
+				},
+				{
+					// 处理加圈申请（圈主/管理员）
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/circle/circle/v1/join_request_handle",
+					Handler: circle.HandleJoinRequestHandler(serverCtx),
+				},
+				{
+					// 获取加圈申请列表（圈主/管理员）
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/circle/circle/v1/join_request_list",
+					Handler: circle.GetJoinRequestListHandler(serverCtx),
+				},
+				{
+					// 移除圈子成员（圈主/管理员）
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/circle/circle/v1/member_remove",
+					Handler: circle.RemoveCircleMembersHandler(serverCtx),
+				},
+				{
+					// 获取圈子成员列表
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/circle/circle/v1/members",
+					Handler: circle.GetCircleMembersHandler(serverCtx),
+				},
+				{
+					// 获取我加入的圈子列表
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/circle/circle/v1/mine",
+					Handler: circle.GetMyCircleListHandler(serverCtx),
+				},
+				{
+					// 退出圈子
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/circle/circle/v1/quit",
+					Handler: circle.QuitCircleHandler(serverCtx),
+				},
+				{
+					// 搜索圈子
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/circle/circle/v1/search",
+					Handler: circle.SearchCircleHandler(serverCtx),
+				},
+				{
+					// 圈子数据同步
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/circle/circle/v1/sync",
+					Handler: circle.CircleSyncHandler(serverCtx),
+				},
+				{
+					// 更新圈子信息（圈主/管理员）
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/circle/circle/v1/update",
+					Handler: circle.UpdateCircleHandler(serverCtx),
+				},
+			}...,
+		),
 	)
 
 	server.AddRoutes(
 		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.InternalToken},
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 发表动态评论
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/moment/comment/v1/create",
+					Handler: comment.CreateMomentCommentHandler(serverCtx),
+				},
+				{
+					// 获取动态评论列表（分页）
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/moment/comment/v1/list",
+					Handler: comment.GetMomentCommentsHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 发布评论
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/comment/comment/v1/create",
+					Handler: comment.CreateCommentHandler(serverCtx),
+				},
+				{
+					// 删除评论（评论人或圈主/管理员）
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/comment/comment/v1/delete",
+					Handler: comment.DeleteCommentHandler(serverCtx),
+				},
+				{
+					// 获取帖子评论列表
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/comment/comment/v1/list",
+					Handler: comment.GetCommentListHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 创建动态
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/moment/feed/v1/create",
+					Handler: feed.CreateMomentHandler(serverCtx),
+				},
+				{
+					// 删除动态
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/moment/feed/v1/delete",
+					Handler: feed.DeleteMomentHandler(serverCtx),
+				},
+				{
+					// 获取动态详情（包含更多评论和点赞）
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/moment/feed/v1/detail",
+					Handler: feed.GetMomentDetailHandler(serverCtx),
+				},
+				{
+					// 获取自己和好友的动态列表（只返回部分评论和点赞）
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/moment/feed/v1/list",
+					Handler: feed.GetMomentsListHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 获取动态点赞列表（分页）
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/moment/like/v1/list",
+					Handler: like.GetMomentLikesHandler(serverCtx),
+				},
+				{
+					// 点赞/取消点赞
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/moment/like/v1/set",
+					Handler: like.LikeMomentHandler(serverCtx),
+				},
+			}...,
+		),
+	)
+
+	server.AddRoutes(
+		[]rest.Route{
+			{
+				// 机器票换发：校验 clientId/clientSecret 后签发受众为 social:internal 的 Bearer
+				Method:  http.MethodPost,
+				Path:    "/beaver-social/api/social/machine/v1/token",
+				Handler: machine.MachineTokenHandler(serverCtx),
+			},
+		},
+	)
+
+	server.AddRoutes(
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
 			[]rest.Route{
 				{
 					// 机器面：删除评论
@@ -299,7 +320,7 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 
 	server.AddRoutes(
 		rest.WithMiddlewares(
-			[]rest.Middleware{serverCtx.InternalToken},
+			[]rest.Middleware{serverCtx.JwtS2s},
 			[]rest.Route{
 				{
 					// 机器面：批量删除动态评论
@@ -330,55 +351,46 @@ func RegisterHandlers(server *rest.Server, serverCtx *svc.ServiceContext) {
 	)
 
 	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 机器票换发：校验 clientId/clientSecret 后签发受众为 social:internal 的 Bearer
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/social/machine/v1/token",
-				Handler: machine.MachineTokenHandler(serverCtx),
-			},
-		},
-	)
-
-	server.AddRoutes(
-		[]rest.Route{
-			{
-				// 发布帖子
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/post/post/v1/create",
-				Handler: post.CreatePostHandler(serverCtx),
-			},
-			{
-				// 删除帖子（发帖人或圈主/管理员）
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/post/post/v1/delete",
-				Handler: post.DeletePostHandler(serverCtx),
-			},
-			{
-				// 获取帖子详情
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/post/post/v1/detail",
-				Handler: post.GetPostDetailHandler(serverCtx),
-			},
-			{
-				// 点赞/取消点赞帖子
-				Method:  http.MethodPost,
-				Path:    "/beaver-social/api/post/post/v1/like",
-				Handler: post.LikePostHandler(serverCtx),
-			},
-			{
-				// 获取帖子点赞列表（分页）
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/post/post/v1/likes",
-				Handler: post.GetPostLikesHandler(serverCtx),
-			},
-			{
-				// 获取圈子帖子列表
-				Method:  http.MethodGet,
-				Path:    "/beaver-social/api/post/post/v1/list",
-				Handler: post.GetPostListHandler(serverCtx),
-			},
-		},
-		rest.WithJwt(serverCtx.Config.Auth.AccessSecret),
+		rest.WithMiddlewares(
+			[]rest.Middleware{serverCtx.JwtS2s},
+			[]rest.Route{
+				{
+					// 发布帖子
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/post/post/v1/create",
+					Handler: post.CreatePostHandler(serverCtx),
+				},
+				{
+					// 删除帖子（发帖人或圈主/管理员）
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/post/post/v1/delete",
+					Handler: post.DeletePostHandler(serverCtx),
+				},
+				{
+					// 获取帖子详情
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/post/post/v1/detail",
+					Handler: post.GetPostDetailHandler(serverCtx),
+				},
+				{
+					// 点赞/取消点赞帖子
+					Method:  http.MethodPost,
+					Path:    "/beaver-social/api/post/post/v1/like",
+					Handler: post.LikePostHandler(serverCtx),
+				},
+				{
+					// 获取帖子点赞列表（分页）
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/post/post/v1/likes",
+					Handler: post.GetPostLikesHandler(serverCtx),
+				},
+				{
+					// 获取圈子帖子列表
+					Method:  http.MethodGet,
+					Path:    "/beaver-social/api/post/post/v1/list",
+					Handler: post.GetPostListHandler(serverCtx),
+				},
+			}...,
+		),
 	)
 }

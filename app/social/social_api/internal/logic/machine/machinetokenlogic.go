@@ -29,7 +29,7 @@ import (
 	"beaver/utils/beaverlog/model"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
-	"github.com/wsrh8888/beaver-server-social/middleware/jwt"
+	"github.com/wsrh8888/beaver-server-social/utils/s2s"
 )
 
 type MachineTokenLogic struct {
@@ -48,7 +48,7 @@ func NewMachineTokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Mach
 }
 
 func (l *MachineTokenLogic) MachineToken(req *types.MachineTokenReq) (resp *types.MachineTokenRes, err error) {
-	scopes, ok := jwt.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientId, req.ClientSecret)
+	scopes, ok := s2s.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientId, req.ClientSecret)
 	if !ok {
 		l.logger.Error(model.LogMsg{
 			Text: "机器票换发失败：client 凭据无效",
@@ -57,7 +57,7 @@ func (l *MachineTokenLogic) MachineToken(req *types.MachineTokenReq) (resp *type
 		return nil, errors.New("invalid_client")
 	}
 
-	signed, err := jwt.Issue(l.svcCtx.Config.S2S.Secret, l.svcCtx.Config.Name, req.ClientId, "social:internal", scopes, jwt.S2STTL)
+	signed, err := s2s.Issue(l.svcCtx.Config.S2S.Secret, l.svcCtx.Config.Name, req.ClientId, "social:internal", scopes, s2s.S2STTL)
 	if err != nil {
 		return nil, err
 	}
@@ -65,6 +65,6 @@ func (l *MachineTokenLogic) MachineToken(req *types.MachineTokenReq) (resp *type
 	return &types.MachineTokenRes{
 		AccessToken: signed,
 		TokenType:   "Bearer",
-		ExpiresIn:   int64(jwt.S2STTL.Seconds()),
+		ExpiresIn:   int64(s2s.S2STTL.Seconds()),
 	}, nil
 }

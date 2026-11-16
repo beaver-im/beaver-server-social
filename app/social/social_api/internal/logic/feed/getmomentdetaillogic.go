@@ -22,7 +22,6 @@
 package feed
 
 import (
-	"beaver/common/identity"
 	"context"
 	"fmt"
 
@@ -102,10 +101,10 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 
 	// 检查当前用户是否已点赞
 	var isLiked bool
-	if identity.UserID(l.ctx) != "" {
+	if req.UserID != "" {
 		var likeExists int64
 		if err := l.svcCtx.MomentDB.Model(&social_models.MomentLikeModel{}).
-			Where("moment_id = ? AND user_id = ? AND is_deleted = false", req.MomentID, identity.UserID(l.ctx)).
+			Where("moment_id = ? AND user_id = ? AND is_deleted = false", req.MomentID, req.UserID).
 			Limit(1).
 			Count(&likeExists).Error; err == nil && likeExists > 0 {
 			isLiked = true

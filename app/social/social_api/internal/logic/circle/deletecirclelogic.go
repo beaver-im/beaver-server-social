@@ -22,7 +22,6 @@
 package circle
 
 import (
-	"beaver/common/identity"
 	"context"
 	"fmt"
 
@@ -51,7 +50,7 @@ func NewDeleteCircleLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Dele
 func (l *DeleteCircleLogic) DeleteCircle(req *types.DeleteCircleReq) (resp *types.DeleteCircleRes, err error) {
 	// 只有圈主可以解散
 	var member social_models.CircleMemberModel
-	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, identity.UserID(l.ctx)).First(&member).Error; err != nil {
+	if err = l.svcCtx.DB.Where("circle_id = ? AND user_id = ?", req.CircleID, req.UserID).First(&member).Error; err != nil {
 		return nil, fmt.Errorf("无权限")
 	}
 	if member.Role != 1 {
@@ -69,7 +68,7 @@ func (l *DeleteCircleLogic) DeleteCircle(req *types.DeleteCircleReq) (resp *type
 		return nil, fmt.Errorf("解散圈子失败: %v", err)
 	}
 
-	l.logger.Info(model.LogMsg{Text: "解散圈子成功", Data: map[string]interface{}{"circleId": req.CircleID, "userId": identity.UserID(l.ctx)}})
+	l.logger.Info(model.LogMsg{Text: "解散圈子成功", Data: map[string]interface{}{"circleId": req.CircleID, "userId": req.UserID}})
 
 	return &types.DeleteCircleRes{}, nil
 }

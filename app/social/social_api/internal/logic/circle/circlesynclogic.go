@@ -22,7 +22,6 @@
 package circle
 
 import (
-	"beaver/common/identity"
 	"context"
 
 	beaverlog "beaver/utils/beaverlog"
@@ -48,7 +47,7 @@ func NewCircleSyncLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Circle
 
 func (l *CircleSyncLogic) CircleSync(req *types.CircleSyncReq) (resp *types.CircleSyncRes, err error) {
 	var members []social_models.CircleMemberModel
-	l.svcCtx.DB.Where("user_id = ?", identity.UserID(l.ctx)).Find(&members)
+	l.svcCtx.DB.Where("user_id = ?", req.UserID).Find(&members)
 
 	if len(members) == 0 {
 		return &types.CircleSyncRes{List: []types.CircleSyncItem{}}, nil

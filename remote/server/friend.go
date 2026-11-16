@@ -8,7 +8,7 @@ import (
 	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
 )
 
-// GetFriendIds 查某用户的好友 ID 列表（Beaver 网关 /api/friend/v1/ids）。
+// GetFriendIds 查某用户的好友 ID 列表（Beaver 网关 /beaver/api/friend/machine/v1/ids）。
 //
 // 动态的可见范围是「好友圈」，发/看动态前先拿到好友集合做过滤，不在这里做分页。
 func GetFriendIds(ctx context.Context, header http.Header, body *servertype.GetFriendIdsRequest) (*servertype.GetFriendIdsResponse, error) {
