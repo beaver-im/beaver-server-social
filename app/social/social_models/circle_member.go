@@ -21,7 +21,7 @@
 
 package social_models
 
-import "beaver/common/models"
+import "github.com/wsrh8888/beaver-server-social/pkg/common/models"
 
 // CircleMemberModel 圈子成员表
 type CircleMemberModel struct {

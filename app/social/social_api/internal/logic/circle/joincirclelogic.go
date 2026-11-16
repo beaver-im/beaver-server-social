@@ -26,11 +26,11 @@ import (
 	"fmt"
 	"time"
 
-	mqwsconst "beaver/common/const/mqwsconst"
-	"beaver/common/wsEnum/wsCommandConst"
-	"beaver/common/wsEnum/wsTypeConst"
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	mqwsconst "github.com/wsrh8888/beaver-server-social/pkg/common/const/mqwsconst"
+	"github.com/wsrh8888/beaver-server-social/pkg/common/wsEnum/wsCommandConst"
+	"github.com/wsrh8888/beaver-server-social/pkg/common/wsEnum/wsTypeConst"
+	beaverlog "github.com/wsrh8888/beaver-server-social/pkg/utils/beaverlog"
+	"github.com/wsrh8888/beaver-server-social/pkg/utils/beaverlog/model"
 
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
