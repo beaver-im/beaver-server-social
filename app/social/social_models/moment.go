@@ -22,8 +22,8 @@
 package social_models
 
 import (
-	"beaver/common/models"
-	"beaver/common/models/ctype"
+	"github.com/wsrh8888/beaver-server-social/common/models"
+	"github.com/wsrh8888/beaver-server-social/common/models/ctype"
 	"database/sql/driver"
 	"encoding/json"
 	"errors"

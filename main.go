@@ -31,7 +31,7 @@ import (
 	"flag"
 	"fmt"
 
-	"beaver/core/coregorm"
+	"github.com/wsrh8888/beaver-server-social/core/coregorm"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_models"
 )
 

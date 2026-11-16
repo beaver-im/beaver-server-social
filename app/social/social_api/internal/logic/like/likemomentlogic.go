@@ -26,9 +26,9 @@ import (
 	"encoding/json"
 	"errors"
 
-	"beaver/app/notification/notification_models/notification"
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	"github.com/wsrh8888/beaver-server-social/common/const/notifyconst"
+	beaverlog "github.com/wsrh8888/beaver-server-social/utils/beaverlog"
+	"github.com/wsrh8888/beaver-server-social/utils/beaverlog/model"
 
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
@@ -126,16 +126,16 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 			"userId":   req.UserID,
 			"status":   req.Status,
 		})
-		eventType := notification_models.EventTypeMomentLike
+		eventType := notifyconst.EventTypeMomentLike
 		if !req.Status {
-			eventType = notification_models.EventTypeMomentUnlike
+			eventType = notifyconst.EventTypeMomentUnlike
 		}
 		_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 			EventType:   eventType,
-			Category:    notification_models.CategoryMoment,
+			Category:    notifyconst.CategoryMoment,
 			FromUserId:  req.UserID,
 			TargetId:    req.MomentID,
-			TargetType:  notification_models.TargetTypeMoment,
+			TargetType:  notifyconst.TargetTypeMoment,
 			PayloadJson: string(payload),
 			ToUserIds:   []string{moment.UserID},
 			DedupHash:   likeId + "_" + eventType,

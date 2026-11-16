@@ -22,8 +22,8 @@
 package main
 
 import (
-	"beaver/common/etcd"
-	"beaver/utils/beaverlog"
+	"github.com/wsrh8888/beaver-server-social/common/etcd"
+	"github.com/wsrh8888/beaver-server-social/utils/beaverlog"
 	"flag"
 	"fmt"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/config"

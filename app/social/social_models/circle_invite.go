@@ -21,7 +21,7 @@
 
 package social_models
 
-import "beaver/common/models"
+import "github.com/wsrh8888/beaver-server-social/common/models"
 
 // CircleInviteModel 圈子分享邀请凭证
 type CircleInviteModel struct {

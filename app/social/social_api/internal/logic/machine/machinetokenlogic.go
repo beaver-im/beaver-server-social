@@ -25,8 +25,8 @@ import (
 	"context"
 	"errors"
 
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	beaverlog "github.com/wsrh8888/beaver-server-social/utils/beaverlog"
+	"github.com/wsrh8888/beaver-server-social/utils/beaverlog/model"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/wsrh8888/beaver-server-social/utils/s2s"

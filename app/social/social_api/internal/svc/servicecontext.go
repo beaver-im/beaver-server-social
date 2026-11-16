@@ -22,11 +22,11 @@
 package svc
 
 import (
-	"beaver/core/coregorm"
-	"beaver/core/coreredis"
-	"beaver/core/corerocketmq"
-	versionPkg "beaver/core/version"
-	"beaver/utils/beaverlog"
+	"github.com/wsrh8888/beaver-server-social/core/coregorm"
+	"github.com/wsrh8888/beaver-server-social/core/coreredis"
+	"github.com/wsrh8888/beaver-server-social/core/corerocketmq"
+	versionPkg "github.com/wsrh8888/beaver-server-social/core/version"
+	"github.com/wsrh8888/beaver-server-social/utils/beaverlog"
 	"github.com/go-redis/redis"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/config"
 	appmiddleware "github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/middleware"

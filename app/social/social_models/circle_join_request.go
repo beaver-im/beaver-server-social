@@ -21,7 +21,7 @@
 
 package social_models
 
-import "beaver/common/models"
+import "github.com/wsrh8888/beaver-server-social/common/models"
 
 // CircleJoinRequestModel 加圈申请表
 type CircleJoinRequestModel struct {

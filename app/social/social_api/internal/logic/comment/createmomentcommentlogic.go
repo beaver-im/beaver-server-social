@@ -27,9 +27,9 @@ import (
 	"errors"
 	"strings"
 
-	"beaver/app/notification/notification_models/notification"
-	beaverlog "beaver/utils/beaverlog"
-	"beaver/utils/beaverlog/model"
+	"github.com/wsrh8888/beaver-server-social/common/const/notifyconst"
+	beaverlog "github.com/wsrh8888/beaver-server-social/utils/beaverlog"
+	"github.com/wsrh8888/beaver-server-social/utils/beaverlog/model"
 
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/types"
@@ -177,11 +177,11 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 		// 通知动态作者（评论）
 		if moment.UserID != "" && moment.UserID != req.UserID {
 			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
-				EventType:   notification_models.EventTypeMomentComment,
-				Category:    notification_models.CategoryMoment,
+				EventType:   notifyconst.EventTypeMomentComment,
+				Category:    notifyconst.CategoryMoment,
 				FromUserId:  req.UserID,
 				TargetId:    req.MomentID,
-				TargetType:  notification_models.TargetTypeMoment,
+				TargetType:  notifyconst.TargetTypeMoment,
 				PayloadJson: string(payload),
 				ToUserIds:   []string{moment.UserID},
 				DedupHash:   comment.CommentID,
@@ -194,11 +194,11 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 		// 通知被回复的评论作者（回复）
 		if targetComment.UserID != "" && targetComment.UserID != req.UserID && targetComment.UserID != moment.UserID {
 			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
-				EventType:   notification_models.EventTypeMomentCommentReply,
-				Category:    notification_models.CategoryMoment,
+				EventType:   notifyconst.EventTypeMomentCommentReply,
+				Category:    notifyconst.CategoryMoment,
 				FromUserId:  req.UserID,
 				TargetId:    targetComment.CommentID,
-				TargetType:  notification_models.TargetTypeMomentComment,
+				TargetType:  notifyconst.TargetTypeMomentComment,
 				PayloadJson: string(payload),
 				ToUserIds:   []string{targetComment.UserID},
 				DedupHash:   comment.CommentID + "_reply",
