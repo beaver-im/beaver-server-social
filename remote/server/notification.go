@@ -8,9 +8,9 @@ import (
 	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
 )
 
-// PushEvent 投递通知事件（Beaver 网关 /beaver/api/notification/machine/v1/push_event）。
+// PushEvent 投递通知事件（Beaver 网关 /beaver/api/notification/push_s2s/v1/push_event）。
 //
 // 动态被评论/点赞时投一条事件，由 Beaver 网关负责去重、合并与推送到端；本仓不做重试。
 func PushEvent(ctx context.Context, header http.Header, body *servertype.PushEventReq) (*servertype.PushEventRes, error) {
-	return Post[servertype.PushEventRes](ctx, commonconfig.BeaverUrl+"/beaver/api/notification/machine/v1/push_event", header, body)
+	return Post[servertype.PushEventRes](ctx, commonconfig.BeaverUrl+"/beaver/api/notification/push_s2s/v1/push_event", header, body)
 }

@@ -113,7 +113,7 @@ func (l *GetCommentListLogic) GetCommentList(req *types.GetCommentListReq) (resp
 	for id := range userIDSet {
 		userIDs = append(userIDs, id)
 	}
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: userIDs})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: userIDs})
 
 	buildItem := func(c social_models.CircleCommentModel, childCount int64, children []types.GetCommentListItem) types.GetCommentListItem {
 		item := types.GetCommentListItem{

@@ -78,12 +78,12 @@ func (l *GetJoinRequestListLogic) GetJoinRequestList(req *types.GetJoinRequestLi
 	for _, r := range list {
 		userIDs = append(userIDs, r.UserID)
 	}
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: userIDs})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: userIDs})
 
 	items := make([]types.GetJoinRequestListItem, 0, len(list))
 	for _, r := range list {
 		item := types.GetJoinRequestListItem{
-			RequestID: fmt.Sprintf("%d", r.Id),
+			RequestID: fmt.Sprintf("%d", r.ID),
 			UserID:    r.UserID,
 			Reason:    r.Reason,
 			CreatedAt: r.CreatedAt.String(),

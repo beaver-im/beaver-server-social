@@ -90,23 +90,23 @@ func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.Crea
 	conversationID := fmt.Sprintf("circle_%s", req.CircleID)
 	if len(userIDs) > 0 {
 		_, _ = server.InitializeConversation(l.ctx, nil, &servertype.InitializeConversationReq{
-			ConversationId: conversationID,
+			ConversationID: conversationID,
 			Type:           3,
-			UserIds:        userIDs,
+			UserIDs:        userIDs,
 		})
 	}
 
 	preview := buildPostPreview(req.Content, len(req.Files) > 0)
 	_, _ = server.SendNotificationMessage(l.ctx, nil, &servertype.SendNotificationMessageReq{
-		ConversationId: conversationID,
+		ConversationID: conversationID,
 		MessageType:    1,
 		Content:        preview,
-		RelatedUserId:  req.UserID,
-		ReadUserIds:    []string{req.UserID},
+		RelatedUserID:  req.UserID,
+		ReadUserIDs:    []string{req.UserID},
 	})
 
 	userName, avatar := "", ""
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: []string{req.UserID}})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: []string{req.UserID}})
 	if userResp != nil {
 		if info := userResp.UserInfo[req.UserID]; info != nil {
 			userName = info.NickName

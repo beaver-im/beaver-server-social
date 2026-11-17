@@ -9,8 +9,8 @@ package server
 
 // UserInfo 用户基础信息（本仓只用到昵称/头像/状态等展示字段）。
 type UserInfo struct {
-	UserId    string `json:"user_id,omitempty"`
-	NickName  string `json:"nick_name,omitempty"`
+	UserID    string `json:"userId,omitempty"`
+	NickName  string `json:"nickName,omitempty"`
 	Avatar    string `json:"avatar,omitempty"`
 	Version   int64  `json:"version,omitempty"`
 	Email     string `json:"email,omitempty"`
@@ -18,63 +18,63 @@ type UserInfo struct {
 	Phone     string `json:"phone,omitempty"`
 	Status    int32  `json:"status,omitempty"`
 	Source    int32  `json:"source,omitempty"`
-	UserType  int32  `json:"user_type,omitempty"`
-	CreatedAt string `json:"created_at,omitempty"`
-	UpdatedAt string `json:"updated_at,omitempty"`
+	UserType  int32  `json:"userType,omitempty"`
+	CreatedAt string `json:"createdAt,omitempty"`
+	UpdatedAt string `json:"updatedAt,omitempty"`
 }
 
 // UserListInfoReq 批量查用户信息（Account.UserListInfo）。
 type UserListInfoReq struct {
-	UserIdList     []string `json:"user_id_list,omitempty"`
-	SinceTimestamp int64    `json:"since_timestamp,omitempty"`
+	UserIDList     []string `json:"userIdList,omitempty"`
+	SinceTimestamp int64    `json:"sinceTimestamp,omitempty"`
 }
 
 // UserListInfoRes 用户信息表：user_id -> 信息。
 type UserListInfoRes struct {
-	UserInfo map[string]*UserInfo `json:"user_info,omitempty"`
+	UserInfo map[string]*UserInfo `json:"userInfo,omitempty"`
 }
 
 // InitializeConversationReq 初始化会话（Message.InitializeConversation）。
 type InitializeConversationReq struct {
-	ConversationId string   `json:"conversation_id,omitempty"`
+	ConversationID string   `json:"conversationId,omitempty"`
 	Type           int32    `json:"type,omitempty"`
-	UserIds        []string `json:"user_ids,omitempty"`
+	UserIDs        []string `json:"userIds,omitempty"`
 }
 
 // InitializeConversationRes 返回会话 ID（幂等：已存在时回原 ID）。
 type InitializeConversationRes struct {
-	ConversationId string `json:"conversation_id,omitempty"`
+	ConversationID string `json:"conversationId,omitempty"`
 }
 
 // SendNotificationMessageReq 会话内系统通知（建圈、加圈等）。
 type SendNotificationMessageReq struct {
-	ConversationId string   `json:"conversation_id,omitempty"`
-	MessageType    int32    `json:"message_type,omitempty"`
+	ConversationID string   `json:"conversationId,omitempty"`
+	MessageType    int32    `json:"messageType,omitempty"`
 	Content        string   `json:"content,omitempty"`
-	RelatedUserId  string   `json:"related_user_id,omitempty"`
-	ReadUserIds    []string `json:"read_user_ids,omitempty"`
+	RelatedUserID  string   `json:"relatedUserId,omitempty"`
+	ReadUserIDs    []string `json:"readUserIds,omitempty"`
 }
 
 // SendNotificationMessageRes 返回生成的消息 ID。
 type SendNotificationMessageRes struct {
-	MessageId string `json:"message_id,omitempty"`
+	MessageID string `json:"messageId,omitempty"`
 }
 
 // PushEventReq 投递通知事件（Notification.PushEvent）。
 type PushEventReq struct {
-	EventType   string   `json:"event_type,omitempty"`
+	EventType   string   `json:"eventType,omitempty"`
 	Category    string   `json:"category,omitempty"`
-	FromUserId  string   `json:"from_user_id,omitempty"`
-	TargetId    string   `json:"target_id,omitempty"`
-	TargetType  string   `json:"target_type,omitempty"`
-	PayloadJson string   `json:"payload_json,omitempty"`
-	ToUserIds   []string `json:"to_user_ids,omitempty"`
-	DedupHash   string   `json:"dedup_hash,omitempty"`
+	FromUserID  string   `json:"fromUserId,omitempty"`
+	TargetID    string   `json:"targetId,omitempty"`
+	TargetType  string   `json:"targetType,omitempty"`
+	PayloadJSON string   `json:"payloadJson,omitempty"`
+	ToUserIDs   []string `json:"toUserIds,omitempty"`
+	DedupHash   string   `json:"dedupHash,omitempty"`
 }
 
 // PushEventRes 返回事件 ID 与全局版本号。
 type PushEventRes struct {
-	EventId string `json:"event_id,omitempty"`
+	EventID string `json:"eventId,omitempty"`
 	Version int64  `json:"version,omitempty"`
 }
 
@@ -88,5 +88,5 @@ type GetFriendIdsRequest struct {
 
 // GetFriendIdsResponse 好友 ID 列表。
 type GetFriendIdsResponse struct {
-	FriendIds []string `json:"friend_ids,omitempty"`
+	FriendIDs []string `json:"friendIds,omitempty"`
 }

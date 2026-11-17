@@ -92,9 +92,9 @@ func (l *HandleJoinRequestLogic) HandleJoinRequest(req *types.HandleJoinRequestR
 		go func() {
 			ctx := context.Background()
 			server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
-				ConversationId: conversationID,
+				ConversationID: conversationID,
 				Type:           3,
-				UserIds:        []string{joinReq.UserID},
+				UserIDs:        []string{joinReq.UserID},
 			})
 
 			payload := map[string]interface{}{

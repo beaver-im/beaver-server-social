@@ -56,7 +56,7 @@ func (l *GetPostDetailLogic) GetPostDetail(req *types.GetPostDetailReq) (resp *t
 
 	// 用户信息
 	userName, avatar := "", ""
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: []string{p.UserID}})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: []string{p.UserID}})
 	if userResp != nil {
 		if info := userResp.UserInfo[p.UserID]; info != nil {
 			userName = info.NickName
@@ -96,7 +96,7 @@ func (l *GetPostDetailLogic) GetPostDetail(req *types.GetPostDetailReq) (resp *t
 		for _, item := range likes {
 			likeUserIDs = append(likeUserIDs, item.UserID)
 		}
-		likeUserResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: likeUserIDs})
+		likeUserResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: likeUserIDs})
 		for _, item := range likes {
 			likeName, likeAvatar := "", ""
 			if likeUserResp != nil {
@@ -183,7 +183,7 @@ func buildCommentItems(ctx context.Context, svcCtx *svc.ServiceContext, comments
 	for id := range userIDSet {
 		userIDs = append(userIDs, id)
 	}
-	userResp, _ := server.UserListInfo(ctx, nil, &servertype.UserListInfoReq{UserIdList: userIDs})
+	userResp, _ := server.UserListInfo(ctx, nil, &servertype.UserListInfoReq{UserIDList: userIDs})
 
 	fillUser := func(item *types.GetPostDetailCommentInfo, c social_models.CircleCommentModel) {
 		if userResp == nil {

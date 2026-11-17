@@ -104,9 +104,9 @@ func (l *InviteCircleMembersLogic) InviteCircleMembers(req *types.InviteCircleMe
 	go func() {
 		ctx := context.Background()
 		server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
-			ConversationId: conversationID,
+			ConversationID: conversationID,
 			Type:           3,
-			UserIds:        addedUserIds,
+			UserIDs:        addedUserIds,
 		})
 
 		for _, targetID := range addedUserIds {

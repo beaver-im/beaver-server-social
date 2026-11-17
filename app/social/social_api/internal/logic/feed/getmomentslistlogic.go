@@ -68,7 +68,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	}
 
 	// 将自己的ID添加到好友列表中
-	friendIds := append(friendResp.FriendIds, req.UserID)
+	friendIds := append(friendResp.FriendIDs, req.UserID)
 
 	// 分页参数计算
 	page := req.Page
@@ -257,7 +257,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	userInfoMap := make(map[string]*servertype.UserInfo)
 	if len(userIdList) > 0 {
 		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
-			UserIdList: userIdList,
+			UserIDList: userIdList,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("failed to get user info: %v", err)

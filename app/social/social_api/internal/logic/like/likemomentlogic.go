@@ -133,11 +133,11 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 		_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 			EventType:   eventType,
 			Category:    notifyconst.CategoryMoment,
-			FromUserId:  req.UserID,
-			TargetId:    req.MomentID,
+			FromUserID:  req.UserID,
+			TargetID:    req.MomentID,
 			TargetType:  notifyconst.TargetTypeMoment,
-			PayloadJson: string(payload),
-			ToUserIds:   []string{moment.UserID},
+			PayloadJSON: string(payload),
+			ToUserIDs:   []string{moment.UserID},
 			DedupHash:   likeId + "_" + eventType,
 		})
 		if err != nil {

@@ -70,7 +70,7 @@ func (l *GetPostListLogic) GetPostList(req *types.GetPostListReq) (resp *types.G
 		userIDs = append(userIDs, p.UserID)
 		postIDs = append(postIDs, p.PostID)
 	}
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: userIDs})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: userIDs})
 
 	var likes []social_models.CircleLikeModel
 	l.svcCtx.DB.Where("post_id IN ? AND user_id = ?", postIDs, req.UserID).Find(&likes)

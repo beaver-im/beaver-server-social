@@ -136,7 +136,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 
 	if len(userIdList) > 0 {
 		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
-			UserIdList: userIdList,
+			UserIDList: userIdList,
 		})
 		if err == nil && userResp.UserInfo != nil {
 			if info := userResp.UserInfo[req.UserID]; info != nil {
@@ -179,11 +179,11 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 				EventType:   notifyconst.EventTypeMomentComment,
 				Category:    notifyconst.CategoryMoment,
-				FromUserId:  req.UserID,
-				TargetId:    req.MomentID,
+				FromUserID:  req.UserID,
+				TargetID:    req.MomentID,
 				TargetType:  notifyconst.TargetTypeMoment,
-				PayloadJson: string(payload),
-				ToUserIds:   []string{moment.UserID},
+				PayloadJSON: string(payload),
+				ToUserIDs:   []string{moment.UserID},
 				DedupHash:   comment.CommentID,
 			})
 			if err != nil {
@@ -196,11 +196,11 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
 				EventType:   notifyconst.EventTypeMomentCommentReply,
 				Category:    notifyconst.CategoryMoment,
-				FromUserId:  req.UserID,
-				TargetId:    targetComment.CommentID,
+				FromUserID:  req.UserID,
+				TargetID:    targetComment.CommentID,
 				TargetType:  notifyconst.TargetTypeMomentComment,
-				PayloadJson: string(payload),
-				ToUserIds:   []string{targetComment.UserID},
+				PayloadJSON: string(payload),
+				ToUserIDs:   []string{targetComment.UserID},
 				DedupHash:   comment.CommentID + "_reply",
 			})
 			if err != nil {

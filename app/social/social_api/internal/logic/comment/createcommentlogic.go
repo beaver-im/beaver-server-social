@@ -88,7 +88,7 @@ func (l *CreateCommentLogic) CreateComment(req *types.CreateCommentReq) (resp *t
 	if replyToUserID != "" {
 		queryIDs = append(queryIDs, replyToUserID)
 	}
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: queryIDs})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: queryIDs})
 	if userResp != nil {
 		if info := userResp.UserInfo[req.UserID]; info != nil {
 			userName = info.NickName

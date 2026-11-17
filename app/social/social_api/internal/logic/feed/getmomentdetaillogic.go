@@ -72,7 +72,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 
 	// 获取动态用户信息
 	userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
-		UserIdList: []string{moment.UserID},
+		UserIDList: []string{moment.UserID},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user info: %v", err)
@@ -198,7 +198,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 	userInfoMap := make(map[string]*servertype.UserInfo)
 	if len(userIdList) > 0 {
 		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
-			UserIdList: userIdList,
+			UserIDList: userIdList,
 		})
 		if err != nil {
 			return nil, fmt.Errorf("failed to get user info: %v", err)

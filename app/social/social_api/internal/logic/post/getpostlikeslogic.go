@@ -85,7 +85,7 @@ func (l *GetPostLikesLogic) GetPostLikes(req *types.GetPostLikesReq) (resp *type
 	userInfoMap := make(map[string]*servertype.UserInfo)
 	if len(userIds) > 0 {
 		userResp, rpcErr := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
-			UserIdList: userIds,
+			UserIDList: userIds,
 		})
 		if rpcErr == nil && userResp != nil {
 			userInfoMap = userResp.UserInfo

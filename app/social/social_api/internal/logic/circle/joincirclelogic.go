@@ -128,9 +128,9 @@ func (l *JoinCircleLogic) JoinCircle(req *types.JoinCircleReq) (resp *types.Join
 	go func() {
 		ctx := context.Background()
 		server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
-			ConversationId: conversationID,
+			ConversationID: conversationID,
 			Type:           3,
-			UserIds:        []string{req.UserID},
+			UserIDs:        []string{req.UserID},
 		})
 		payload := map[string]interface{}{
 			"command":  wsCommandConst.CIRCLE_OPERATION,
@@ -172,5 +172,5 @@ func (l *JoinCircleLogic) bumpInviteUse(invite *social_models.CircleInviteModel)
 	if invite.MaxUses > 0 && invite.UsedCount+1 >= invite.MaxUses {
 		updates["status"] = 3
 	}
-	_ = l.svcCtx.DB.Model(&social_models.CircleInviteModel{}).Where("id = ?", invite.Id).Updates(updates).Error
+	_ = l.svcCtx.DB.Model(&social_models.CircleInviteModel{}).Where("id = ?", invite.ID).Updates(updates).Error
 }

@@ -74,7 +74,7 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 	userName := ""
 	avatar := ""
 	userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
-		UserIdList: []string{req.UserID},
+		UserIDList: []string{req.UserID},
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to get user info: %v", err)

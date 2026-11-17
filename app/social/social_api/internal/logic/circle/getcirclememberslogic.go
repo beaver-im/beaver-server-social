@@ -82,7 +82,7 @@ func (l *GetCircleMembersLogic) GetCircleMembers(req *types.GetCircleMembersReq)
 	for _, m := range members {
 		userIDs = append(userIDs, m.UserID)
 	}
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIdList: userIDs})
+	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: userIDs})
 
 	items := make([]types.GetCircleMembersItem, 0, len(members))
 	for _, m := range members {

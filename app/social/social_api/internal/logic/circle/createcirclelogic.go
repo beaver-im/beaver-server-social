@@ -101,9 +101,9 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 		ctx := context.Background()
 
 		_, initErr := server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
-			ConversationId: conversationID,
+			ConversationID: conversationID,
 			Type:           3,
-			UserIds:        []string{req.UserID},
+			UserIDs:        []string{req.UserID},
 		})
 		if initErr != nil {
 			l.logger.Error(model.LogMsg{
@@ -114,10 +114,10 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 		}
 
 		_, notifyErr := server.SendNotificationMessage(ctx, nil, &servertype.SendNotificationMessageReq{
-			ConversationId: conversationID,
+			ConversationID: conversationID,
 			MessageType:    2,
 			Content:        fmt.Sprintf("%s 创建了圈子", req.UserID),
-			RelatedUserId:  req.UserID,
+			RelatedUserID:  req.UserID,
 		})
 		if notifyErr != nil {
 			l.logger.Error(model.LogMsg{
