@@ -25,7 +25,6 @@ Domain: http://192.168.3.4:20800
 RemoteProxy:
   Beaver:
     BaseURL: http://127.0.0.1:20800
-    Auth: client_credentials
     ClientID: beaver-social
     ClientSecret: beaver-s2s-01-core-social
 
