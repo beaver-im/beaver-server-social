@@ -26,7 +26,7 @@ RemoteProxy:
   Beaver:
     BaseURL: http://127.0.0.1:20800
     ClientID: beaver-social
-    ClientSecret: beaver-s2s-01-core-social
+    ClientSecret: beaver-s2s-core-social-f76f5e27e9fc4846979416fa7da3c5a9
 
 RocketMQ:
   Addr: 127.0.0.1:9876
@@ -35,15 +35,15 @@ RocketMQ:
 # 与外仓出站打 Beaver（gateway_api 的 /api/... 契约）是两条独立链路，勿混为一谈。
 # dev 占位，生产用 ${VAR} 注入；Secret 与 Clients 任一缺失，social_api 启动即 panic（fail-closed）。
 S2S:
-  Secret: beaver-s2s-03-social
+  Secret: beaver-s2s-social-73d1e5b9a2c846f0b3e7d9a1c5f28064
   Clients:
     beaver-backend:
       ClientID: beaver-backend
-      ClientSecret: beaver-s2s-03-social-backend
+      ClientSecret: beaver-s2s-social-backend-2f6a9c3d8e1b4705a9c2e7d3f6b85140
       Scopes: []
       Enabled: true
     beaver-server:
       ClientID: beaver-server
-      ClientSecret: beaver-s2s-03-social-server
+      ClientSecret: beaver-s2s-social-server-d336db23e7bc49b5a89f4c587384cd16
       Scopes: []
       Enabled: true
