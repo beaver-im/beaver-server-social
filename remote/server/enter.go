@@ -5,8 +5,8 @@
 //
 // 结构对齐 beaver-server/remote/<模块>：
 //   - enter.go  装配凭据（Init），持有本包唯一的 Client（token 缓存挂在这里）
-//   - remote.go 持有换票与发包的 plumbing（Post / Get / Delete）
-//   - token.go  换票本身（POST /beaver/api/account/auth_token/v1/issue，经网关转 account）
+//   - remote.go 持有秘钥签发与发包的 plumbing（Post / Get / Delete）
+//   - token.go  auth 秘钥签发（POST /beaver/api/account/auth_public/v1/issue，经网关转 account）
 //   - user.go / chat.go / friend.go / notification.go  按 Beaver 业务模块分组的业务方法
 //
 // 契约在 types/remote/server：本仓按实际消费的字段自持，不引用 Beaver 内部类型。
