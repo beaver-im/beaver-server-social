@@ -66,7 +66,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		panic("social_api RemoteProxy.Beaver.BaseURL 未配置（A 主体 gateway_api 唯一入口）")
 	}
 	commonconfig.Load(c.RemoteProxy)
-	server.Init(c.RemoteProxy.Beaver.ClientID, c.RemoteProxy.Beaver.ClientSecret)
+	server.Init(c.Name, c.RemoteProxy.Beaver.ClientSecret)
 
 	return &ServiceContext{
 		Config:        c,

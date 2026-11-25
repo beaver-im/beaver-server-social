@@ -147,7 +147,7 @@ func (l *CreateCircleLogic) CreateCircle(req *types.CreateCircleReq) (resp *type
 			},
 			"conversationId": conversationID,
 		}
-		if err := l.svcCtx.RocketMQ.SendMessage(ctx, mqwsconst.MqTopicWs, payload); err != nil {
+		if err := l.svcCtx.RocketMQ.SendMessage(ctx, mqwsconst.TopicRealtimeSync, payload); err != nil {
 			l.logger.Error(model.LogMsg{
 				Text: "推送圈子资料同步失败",
 				Data: map[string]interface{}{"circleId": circleID, "err": err.Error()},

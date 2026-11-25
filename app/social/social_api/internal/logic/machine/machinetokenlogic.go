@@ -48,8 +48,7 @@ func NewMachineTokenLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Mach
 }
 
 func (l *MachineTokenLogic) MachineToken(req *types.MachineTokenReq) (resp *types.MachineTokenRes, err error) {
-	scopes, ok := s2s.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientId, req.ClientSecret)
-	if !ok {
+	if !s2s.AuthenticateClient(l.svcCtx.Config.S2S.Clients, req.ClientId, req.ClientSecret) {
 		l.logger.Error(model.LogMsg{
 			Text: "机器票换发失败：client 凭据无效",
 			Data: map[string]any{"clientId": req.ClientId},
@@ -57,7 +56,7 @@ func (l *MachineTokenLogic) MachineToken(req *types.MachineTokenReq) (resp *type
 		return nil, errors.New("invalid_client")
 	}
 
-	signed, err := s2s.Issue(l.svcCtx.Config.S2S.Secret, l.svcCtx.Config.Name, req.ClientId, "social:internal", scopes, s2s.S2STTL)
+	signed, err := s2s.Issue(l.svcCtx.Config.S2S.Secret, l.svcCtx.Config.Name, req.ClientId, "social:internal", s2s.S2STTL)
 	if err != nil {
 		return nil, err
 	}
