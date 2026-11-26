@@ -53,7 +53,11 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	circleDB := coregorm.InitGorm(c.Mysql.DataSource)
 	momentDB := coregorm.InitGorm(c.MomentMysql.DataSource)
 	redisClient := coreredis.InitRedis(c.Redis.Addr, c.Redis.Password, c.Redis.Db)
-	mqClient := corerocketmq.InitRocketMQ(c.RocketMQ.Addr)
+	mqClient := corerocketmq.InitRocketMQ(corerocketmq.Options{
+		Addr:      c.RocketMQ.Addr,
+		AccessKey: c.RocketMQ.AccessKey,
+		SecretKey: c.RocketMQ.SecretKey,
+	})
 	beaverlog.SetRocketMQ(mqClient)
 
 	if c.S2S.Secret == "" {

@@ -48,7 +48,9 @@ type Config struct {
 	Etcd     string
 	Domain   string
 	RocketMQ struct {
-		Addr string
+		Addr      string
+		AccessKey string `json:",optional"`
+		SecretKey string `json:",optional"`
 	}
 	// RemoteProxy 唯一出站注册表：Beaver 是 A 主体 gateway_api 唯一入口，其余为其它团队。
 	RemoteProxy commonconfig.RemoteProxy `json:",optional"`
