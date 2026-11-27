@@ -155,25 +155,25 @@ type (
 service social {
 	@doc "发布帖子"
 	@handler CreatePost
-	post /beaver-social/api/post/post/v1/create (CreatePostReq) returns (CreatePostRes)
+	post /beaver-social/api/social/post/v1/create (CreatePostReq) returns (CreatePostRes)
 
 	@doc "获取圈子帖子列表"
 	@handler GetPostList
-	get /beaver-social/api/post/post/v1/list (GetPostListReq) returns (GetPostListRes)
+	get /beaver-social/api/social/post/v1/list (GetPostListReq) returns (GetPostListRes)
 
 	@doc "获取帖子详情"
 	@handler GetPostDetail
-	get /beaver-social/api/post/post/v1/detail (GetPostDetailReq) returns (GetPostDetailRes)
+	get /beaver-social/api/social/post/v1/detail (GetPostDetailReq) returns (GetPostDetailRes)
 
 	@doc "删除帖子（发帖人或圈主/管理员）"
 	@handler DeletePost
-	get /beaver-social/api/post/post/v1/delete (DeletePostReq) returns (DeletePostRes)
+	get /beaver-social/api/social/post/v1/delete (DeletePostReq) returns (DeletePostRes)
 
 	@doc "点赞/取消点赞帖子"
 	@handler LikePost
-	post /beaver-social/api/post/post/v1/like (LikePostReq) returns (LikePostRes)
+	post /beaver-social/api/social/post/v1/like (LikePostReq) returns (LikePostRes)
 
 	@doc "获取帖子点赞列表（分页）"
 	@handler GetPostLikes
-	get /beaver-social/api/post/post/v1/likes (GetPostLikesReq) returns (GetPostLikesRes)
+	get /beaver-social/api/social/post/v1/likes (GetPostLikesReq) returns (GetPostLikesRes)
 }

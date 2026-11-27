@@ -401,63 +401,63 @@ type (
 service social {
 	@doc "创建圈子"
 	@handler CreateCircle
-	post /beaver-social/api/circle/circle/v1/create (CreateCircleReq) returns (CreateCircleRes)
+	post /beaver-social/api/social/circle/v1/create (CreateCircleReq) returns (CreateCircleRes)
 
 	@doc "获取圈子详情"
 	@handler GetCircleDetail
-	get /beaver-social/api/circle/circle/v1/detail (GetCircleDetailReq) returns (GetCircleDetailRes)
+	get /beaver-social/api/social/circle/v1/detail (GetCircleDetailReq) returns (GetCircleDetailRes)
 
 	@doc "更新圈子信息（圈主/管理员）"
 	@handler UpdateCircle
-	post /beaver-social/api/circle/circle/v1/update (UpdateCircleReq) returns (UpdateCircleRes)
+	post /beaver-social/api/social/circle/v1/update (UpdateCircleReq) returns (UpdateCircleRes)
 
 	@doc "解散圈子（圈主）"
 	@handler DeleteCircle
-	get /beaver-social/api/circle/circle/v1/delete (DeleteCircleReq) returns (DeleteCircleRes)
+	get /beaver-social/api/social/circle/v1/delete (DeleteCircleReq) returns (DeleteCircleRes)
 
 	@doc "加入圈子"
 	@handler JoinCircle
-	post /beaver-social/api/circle/circle/v1/join (JoinCircleReq) returns (JoinCircleRes)
+	post /beaver-social/api/social/circle/v1/join (JoinCircleReq) returns (JoinCircleRes)
 
 	@doc "解析圈子邀请链接"
 	@handler ResolveCircleInvite
-	get /beaver-social/api/circle/circle/v1/invite_code (ResolveCircleInviteReq) returns (ResolveCircleInviteRes)
+	get /beaver-social/api/social/circle/v1/invite_code (ResolveCircleInviteReq) returns (ResolveCircleInviteRes)
 
 	@doc "退出圈子"
 	@handler QuitCircle
-	post /beaver-social/api/circle/circle/v1/quit (QuitCircleReq) returns (QuitCircleRes)
+	post /beaver-social/api/social/circle/v1/quit (QuitCircleReq) returns (QuitCircleRes)
 
 	@doc "处理加圈申请（圈主/管理员）"
 	@handler HandleJoinRequest
-	post /beaver-social/api/circle/circle/v1/join_request_handle (HandleJoinRequestReq) returns (HandleJoinRequestRes)
+	post /beaver-social/api/social/circle/v1/join_request_handle (HandleJoinRequestReq) returns (HandleJoinRequestRes)
 
 	@doc "获取加圈申请列表（圈主/管理员）"
 	@handler GetJoinRequestList
-	get /beaver-social/api/circle/circle/v1/join_request_list (GetJoinRequestListReq) returns (GetJoinRequestListRes)
+	get /beaver-social/api/social/circle/v1/join_request_list (GetJoinRequestListReq) returns (GetJoinRequestListRes)
 
 	@doc "获取我加入的圈子列表"
 	@handler GetMyCircleList
-	get /beaver-social/api/circle/circle/v1/mine (GetMyCircleListReq) returns (GetMyCircleListRes)
+	get /beaver-social/api/social/circle/v1/mine (GetMyCircleListReq) returns (GetMyCircleListRes)
 
 	@doc "搜索圈子"
 	@handler SearchCircle
-	get /beaver-social/api/circle/circle/v1/search (SearchCircleReq) returns (SearchCircleRes)
+	get /beaver-social/api/social/circle/v1/search (SearchCircleReq) returns (SearchCircleRes)
 
 	@doc "圈子数据同步"
 	@handler CircleSync
-	post /beaver-social/api/circle/circle/v1/sync (CircleSyncReq) returns (CircleSyncRes)
+	post /beaver-social/api/social/circle/v1/sync (CircleSyncReq) returns (CircleSyncRes)
 
 	@doc "获取圈子成员列表"
 	@handler GetCircleMembers
-	get /beaver-social/api/circle/circle/v1/members (GetCircleMembersReq) returns (GetCircleMembersRes)
+	get /beaver-social/api/social/circle/v1/members (GetCircleMembersReq) returns (GetCircleMembersRes)
 
 	@doc "邀请成员加入圈子（圈主/管理员）"
 	@handler InviteCircleMembers
-	post /beaver-social/api/circle/circle/v1/invite (InviteCircleMembersReq) returns (InviteCircleMembersRes)
+	post /beaver-social/api/social/circle/v1/invite (InviteCircleMembersReq) returns (InviteCircleMembersRes)
 
 	@doc "移除圈子成员（圈主/管理员）"
 	@handler RemoveCircleMembers
-	post /beaver-social/api/circle/circle/v1/member_remove (RemoveCircleMembersReq) returns (RemoveCircleMembersRes)
+	post /beaver-social/api/social/circle/v1/member_remove (RemoveCircleMembersReq) returns (RemoveCircleMembersRes)
 }
 
 // 圈子机器面：S2S 调用方带 S2S 机器票 访问，无终端用户身份
@@ -468,45 +468,45 @@ service social {
 service social {
 	@doc "机器面：查询圈子列表"
 	@handler CircleGetCircleList
-	post /beaver-social/api/circle/machine/v1/get_circle_list (MachineGetCircleListReq) returns (MachineGetCircleListRes)
+	post /beaver-social/api/social/machine/v1/get_circle_list (MachineGetCircleListReq) returns (MachineGetCircleListRes)
 
 	@doc "机器面：更新圈子（解散标记）"
 	@handler CircleUpdateCircle
-	post /beaver-social/api/circle/machine/v1/update_circle (MachineUpdateCircleReq) returns (MachineUpdateCircleRes)
+	post /beaver-social/api/social/machine/v1/update_circle (MachineUpdateCircleReq) returns (MachineUpdateCircleRes)
 
 	@doc "机器面：查询圈子成员"
 	@handler CircleGetCircleMembers
-	post /beaver-social/api/circle/machine/v1/get_circle_members (MachineGetCircleMembersReq) returns (MachineGetCircleMembersRes)
+	post /beaver-social/api/social/machine/v1/get_circle_members (MachineGetCircleMembersReq) returns (MachineGetCircleMembersRes)
 
 	@doc "机器面：查询用户在指定圈子的角色"
 	@handler CircleGetUserCircleRole
-	post /beaver-social/api/circle/machine/v1/get_user_circle_role (MachineGetUserCircleRoleReq) returns (MachineGetUserCircleRoleRes)
+	post /beaver-social/api/social/machine/v1/get_user_circle_role (MachineGetUserCircleRoleReq) returns (MachineGetUserCircleRoleRes)
 
 	@doc "机器面：查询用户加入的圈子ID列表"
 	@handler CircleGetUserCircleIDs
-	post /beaver-social/api/circle/machine/v1/get_user_circle_ids (MachineGetUserCircleIDsReq) returns (MachineGetUserCircleIDsRes)
+	post /beaver-social/api/social/machine/v1/get_user_circle_ids (MachineGetUserCircleIDsReq) returns (MachineGetUserCircleIDsRes)
 
 	@doc "机器面：增量查询用户圈子版本"
 	@handler CircleGetCircleVersions
-	post /beaver-social/api/circle/machine/v1/get_circle_versions (MachineGetCircleVersionsReq) returns (MachineGetCircleVersionsRes)
+	post /beaver-social/api/social/machine/v1/get_circle_versions (MachineGetCircleVersionsReq) returns (MachineGetCircleVersionsRes)
 
 	@doc "机器面：查询圈子帖子列表"
 	@handler CircleListPosts
-	post /beaver-social/api/circle/machine/v1/list_posts (MachineListPostsReq) returns (MachineListPostsRes)
+	post /beaver-social/api/social/machine/v1/list_posts (MachineListPostsReq) returns (MachineListPostsRes)
 
 	@doc "机器面：删除帖子"
 	@handler CircleDeletePost
-	post /beaver-social/api/circle/machine/v1/delete_post (MachineDeletePostReq) returns (MachineDeletePostRes)
+	post /beaver-social/api/social/machine/v1/delete_post (MachineDeletePostReq) returns (MachineDeletePostRes)
 
 	@doc "机器面：查询帖子评论列表"
 	@handler CircleListComments
-	post /beaver-social/api/circle/machine/v1/list_comments (MachineListCommentsReq) returns (MachineListCommentsRes)
+	post /beaver-social/api/social/machine/v1/list_circle_comments (MachineListCommentsReq) returns (MachineListCommentsRes)
 
 	@doc "机器面：删除评论"
 	@handler CircleDeleteComment
-	post /beaver-social/api/circle/machine/v1/delete_comment (MachineDeleteCommentReq) returns (MachineDeleteCommentRes)
+	post /beaver-social/api/social/machine/v1/delete_comment (MachineDeleteCommentReq) returns (MachineDeleteCommentRes)
 
 	@doc "机器面：批量移除圈子成员"
 	@handler CircleRemoveCircleMembers
-	post /beaver-social/api/circle/machine/v1/remove_circle_members (MachineRemoveCircleMembersReq) returns (MachineRemoveCircleMembersRes)
+	post /beaver-social/api/social/machine/v1/remove_circle_members (MachineRemoveCircleMembersReq) returns (MachineRemoveCircleMembersRes)
 }

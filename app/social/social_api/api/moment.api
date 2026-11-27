@@ -290,19 +290,19 @@ type (
 service social {
 	@doc "创建动态"
 	@handler CreateMoment
-	post /beaver-social/api/moment/feed/v1/create (CreateMomentReq) returns (CreateMomentRes)
+	post /beaver-social/api/social/feed/v1/create (CreateMomentReq) returns (CreateMomentRes)
 
 	@doc "获取自己和好友的动态列表（只返回部分评论和点赞）"
 	@handler GetMomentsList
-	post /beaver-social/api/moment/feed/v1/list (GetMomentsReq) returns (GetMomentsRes)
+	post /beaver-social/api/social/feed/v1/list (GetMomentsReq) returns (GetMomentsRes)
 
 	@doc "获取动态详情（包含更多评论和点赞）"
 	@handler GetMomentDetail
-	post /beaver-social/api/moment/feed/v1/detail (GetMomentDetailReq) returns (GetMomentDetailRes)
+	post /beaver-social/api/social/feed/v1/detail (GetMomentDetailReq) returns (GetMomentDetailRes)
 
 	@doc "删除动态"
 	@handler DeleteMoment
-	get /beaver-social/api/moment/feed/v1/delete (DeleteMomentReq) returns (DeleteMomentRes)
+	get /beaver-social/api/social/feed/v1/delete (DeleteMomentReq) returns (DeleteMomentRes)
 }
 
 // 动态评论接口
@@ -313,11 +313,11 @@ service social {
 service social {
 	@doc "发表动态评论"
 	@handler CreateMomentComment
-	post /beaver-social/api/moment/comment/v1/create (CreateMomentCommentReq) returns (CreateMomentCommentRes)
+	post /beaver-social/api/social/comment/v1/moment_create (CreateMomentCommentReq) returns (CreateMomentCommentRes)
 
 	@doc "获取动态评论列表（分页）"
 	@handler GetMomentComments
-	post /beaver-social/api/moment/comment/v1/list (GetMomentCommentsReq) returns (GetMomentCommentsRes)
+	post /beaver-social/api/social/comment/v1/moment_list (GetMomentCommentsReq) returns (GetMomentCommentsRes)
 }
 
 // 动态点赞接口
@@ -328,11 +328,11 @@ service social {
 service social {
 	@doc "获取动态点赞列表（分页）"
 	@handler GetMomentLikes
-	post /beaver-social/api/moment/like/v1/list (GetMomentLikesReq) returns (GetMomentLikesRes)
+	post /beaver-social/api/social/like/v1/list (GetMomentLikesReq) returns (GetMomentLikesRes)
 
 	@doc "点赞/取消点赞"
 	@handler LikeMoment
-	post /beaver-social/api/moment/like/v1/set (LikeMomentReq) returns (LikeMomentRes)
+	post /beaver-social/api/social/like/v1/set (LikeMomentReq) returns (LikeMomentRes)
 }
 
 // 动态机器面：S2S 调用方带 S2S 机器票 访问，无终端用户身份
@@ -343,19 +343,19 @@ service social {
 service social {
 	@doc "机器面：查询动态列表（含软删除）"
 	@handler MomentListMoments
-	post /beaver-social/api/moment/machine/v1/list_moments (MachineListMomentsReq) returns (MachineListMomentsRes)
+	post /beaver-social/api/social/machine/v1/list_moments (MachineListMomentsReq) returns (MachineListMomentsRes)
 
 	@doc "机器面：更新动态（目前仅软删除标记）"
 	@handler MomentUpdateMoment
-	post /beaver-social/api/moment/machine/v1/update_moment (MachineUpdateMomentReq) returns (MachineUpdateMomentRes)
+	post /beaver-social/api/social/machine/v1/update_moment (MachineUpdateMomentReq) returns (MachineUpdateMomentRes)
 
 	@doc "机器面：查询动态评论列表"
 	@handler MomentListMomentComments
-	post /beaver-social/api/moment/machine/v1/list_comments (MachineListMomentCommentsReq) returns (MachineListMomentCommentsRes)
+	post /beaver-social/api/social/machine/v1/list_moment_comments (MachineListMomentCommentsReq) returns (MachineListMomentCommentsRes)
 
 	@doc "机器面：批量删除动态评论"
 	@handler MomentDeleteMomentComments
-	post /beaver-social/api/moment/machine/v1/delete_comments (MachineDeleteMomentCommentsReq) returns (MachineDeleteMomentCommentsRes)
+	post /beaver-social/api/social/machine/v1/delete_comments (MachineDeleteMomentCommentsReq) returns (MachineDeleteMomentCommentsRes)
 }
 
 // 本文件由 social_api.api 统一导入生成，请勿单独执行 goctl。

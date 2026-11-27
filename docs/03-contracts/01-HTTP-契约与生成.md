@@ -28,7 +28,9 @@ goctl api go -api social_api.api -dir . --home ../../../template
 /beaver-social/api/social/<group>/v1/<action>
 ```
 
-业务 group 包括 `circle`、`feed`、`comment`、`like`、`post` 和机器业务 group。保护面由各 service 的 `JwtS2s` 声明；新增 group 需同步总入口、生成物、网关闭环与调用方。
+业务 group 包括 `circle`、`feed`、`comment`、`like`、`post` 和机器业务 group（`machine` 只放换票端点，圈子/动态的机器接口同在 `machine` group，靠动作名区分）。保护面由各 service 的 `JwtS2s` 声明；新增 group 需同步总入口、生成物、网关闭环与调用方。
+
+同名动作按域加前缀避免冲突：动态评论用 `comment/v1/moment_create`、`comment/v1/moment_list`（圈子帖子评论保留 `create`/`list`）；机器面列表用 `machine/v1/list_circle_comments`、`machine/v1/list_moment_comments`。
 
 ## 契约规则
 

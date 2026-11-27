@@ -18,14 +18,19 @@ Auth:
   AccessSecret: f81d1b2d8f69a503d848a2ad0b9908186bc435d36cf5a885c33491b51613240f38ff672700d60ffdf19466cc9a687620
   AccessExpire: 3600
 Domain: http://192.168.3.4:20800
-# RemoteProxy 是唯一的出站注册表：Beaver = A 主体 beaver-server 整体（唯一入口 gateway_api），
-# 其它团队各是独立的产品整体、并列登记；禁止把 A 主体按域拆成多个 BaseURL。
-# 本服务无其它团队出站需求：Ai/Open/Social/Doc/Agent 在 commonconfig.RemoteProxy
-# 中均为 optional，需要时在此补一段即可，不要另起顶层独立出站块。
+# RemoteProxy 出站注册表：团队名直接作为子键，团队下是密钥 + 服务地址表。
+# 服务地址一律写成 http(s):// 内网直连地址（如 http://127.0.0.1:20100），不走服务发现。
+# 加服务只改这里，不改代码。密钥挂在团队级，绝不写进 etcd。
 RemoteProxy:
-  Beaver:
-    BaseURL: http://127.0.0.1:20800
+  beaver:
     ClientSecret: beaver-s2s-core-social-f76f5e27e9fc4846979416fa7da3c5a9
+    Services:
+      account: http://127.0.0.1:20100
+      relation: http://127.0.0.1:20200
+      message: http://127.0.0.1:20300
+      asset: http://127.0.0.1:20600
+      notification: http://127.0.0.1:21000
+      platform: http://127.0.0.1:21600
 
 RocketMQ:
   Addr: 127.0.0.1:9876

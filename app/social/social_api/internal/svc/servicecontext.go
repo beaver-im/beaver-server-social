@@ -22,16 +22,16 @@
 package svc
 
 import (
-	"github.com/wsrh8888/beaver-server-social/core/coregorm"
-	"github.com/wsrh8888/beaver-server-social/core/coreredis"
-	"github.com/wsrh8888/beaver-server-social/core/corerocketmq"
-	versionPkg "github.com/wsrh8888/beaver-server-social/core/version"
-	"github.com/wsrh8888/beaver-server-social/utils/beaverlog"
 	"github.com/go-redis/redis"
 	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/config"
 	appmiddleware "github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/middleware"
 	"github.com/wsrh8888/beaver-server-social/commonconfig"
+	"github.com/wsrh8888/beaver-server-social/core/coregorm"
+	"github.com/wsrh8888/beaver-server-social/core/coreredis"
+	"github.com/wsrh8888/beaver-server-social/core/corerocketmq"
+	versionPkg "github.com/wsrh8888/beaver-server-social/core/version"
 	"github.com/wsrh8888/beaver-server-social/remote/server"
+	"github.com/wsrh8888/beaver-server-social/utils/beaverlog"
 	"github.com/zeromicro/go-zero/rest"
 	"gorm.io/gorm"
 )
@@ -66,19 +66,32 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	if len(c.S2S.Clients) == 0 {
 		panic("social_api S2S.Clients 未配置")
 	}
-	if c.RemoteProxy.Beaver.BaseURL == "" {
-		panic("social_api RemoteProxy.Beaver.BaseURL 未配置（A 主体 gateway_api 唯一入口）")
-	}
+	// 出站 S2S：Load 解析层级注册表并灌各域地址，remote 包 Init 只灌密钥。
 	commonconfig.Load(c.RemoteProxy)
-	server.Init(c.Name, c.RemoteProxy.Beaver.ClientSecret)
+
+	// fail-closed：social 用到 A 主体四个域，解析后地址缺一就别启动（换票也走 account 域）。
+	// 在 Load 之后校验：出站地址由 Load 从 RemoteProxy 显式配置灌入。
+	beaverAddrs := []struct{ name, addr string }{
+		{"Account", commonconfig.BeaverAccountUrl},
+		{"Message", commonconfig.BeaverMessageUrl},
+		{"Relation", commonconfig.BeaverRelationUrl},
+		{"Notification", commonconfig.BeaverNotificationUrl},
+	}
+	for _, it := range beaverAddrs {
+		if it.addr == "" {
+			panic("social_api RemoteProxy.Beaver.Services." + it.name + " 未配置或未发现")
+		}
+	}
+
+	server.Init(c.Name, commonconfig.TeamSecret("beaver"))
 
 	return &ServiceContext{
-		Config:        c,
-		DB:            circleDB,
-		MomentDB:      momentDB,
-		Redis:         redisClient,
-		VersionGen:    versionPkg.NewVersionGenerator(redisClient, circleDB),
-		RocketMQ:  mqClient,
-		JwtS2s:    appmiddleware.NewJwtS2sMiddleware(c).Handle,
+		Config:     c,
+		DB:         circleDB,
+		MomentDB:   momentDB,
+		Redis:      redisClient,
+		VersionGen: versionPkg.NewVersionGenerator(redisClient, circleDB),
+		RocketMQ:   mqClient,
+		JwtS2s:     appmiddleware.NewJwtS2sMiddleware(c).Handle,
 	}
 }

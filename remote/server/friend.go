@@ -12,5 +12,5 @@ import (
 //
 // 动态的可见范围是「好友圈」，发/看动态前先拿到好友集合做过滤，不在这里做分页。
 func GetFriendIds(ctx context.Context, header http.Header, body *servertype.GetFriendIdsRequest) (*servertype.GetFriendIdsResponse, error) {
-	return Post[servertype.GetFriendIdsResponse](ctx, commonconfig.BeaverUrl+"/beaver/api/relation/friend/v1/ids", header, body)
+	return Post[servertype.GetFriendIdsResponse](ctx, commonconfig.BeaverRelationUrl+"/beaver/api/relation/friend/v1/ids", header, body)
 }
