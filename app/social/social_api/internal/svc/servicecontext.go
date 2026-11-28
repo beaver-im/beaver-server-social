@@ -31,7 +31,6 @@ import (
 	"github.com/wsrh8888/beaver-server-social/core/corerocketmq"
 	versionPkg "github.com/wsrh8888/beaver-server-social/core/version"
 	"github.com/wsrh8888/beaver-server-social/remote/server"
-	"github.com/wsrh8888/beaver-server-social/utils/beaverlog"
 	"github.com/zeromicro/go-zero/rest"
 	"gorm.io/gorm"
 )
@@ -58,7 +57,6 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		AccessKey: c.RocketMQ.AccessKey,
 		SecretKey: c.RocketMQ.SecretKey,
 	})
-	beaverlog.SetRocketMQ(mqClient)
 
 	if c.S2S.Secret == "" {
 		panic("social_api S2S.Secret 未配置")
