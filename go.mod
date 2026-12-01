@@ -1,4 +1,4 @@
-module github.com/wsrh8888/beaver-server-social
+module github.com/beaver-im/beaver-server-social
 
 go 1.26.8
 

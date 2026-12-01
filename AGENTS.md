@@ -4,7 +4,7 @@
 
 ## 项目边界
 
-- 本仓是 Go / go-zero 社交独立仓，模块名 `github.com/wsrh8888/beaver-server-social`；唯一业务进程为 `app/social/social_api`。
+- 本仓是 Go / go-zero 社交独立仓，模块名 `github.com/beaver-im/beaver-server-social`；唯一业务进程为 `app/social/social_api`。
 - `.api` 是 HTTP 契约事实源。先改 `app/social/social_api/api/*.api`，用本仓 `template/` 生成，再写 logic；不手写等价 handler/routes/types。
 - 一个进程承载圈子与动态，但按域分库：`DB` → `beaver_circle`，`MomentDB` → `beaver_moment`。
 - 保护面使用 `JwtS2s`，受众 `social:internal`；`machine/v1/token` 以 clientId/clientSecret 换 Bearer，不挂验票中间件。

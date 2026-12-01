@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/wsrh8888/beaver-server-social/commonconfig"
-	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	"github.com/beaver-im/beaver-server-social/commonconfig"
+	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 // GetFriendIds 查某用户的好友 ID 列表（Beaver 网关 /beaver/api/relation/friend/v1/ids）。

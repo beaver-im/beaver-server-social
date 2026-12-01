@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/wsrh8888/beaver-server-social/commonconfig"
-	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	"github.com/beaver-im/beaver-server-social/commonconfig"
+	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 // PushEvent 投递通知事件（Beaver 网关 /beaver/api/notification/push/v1/push_event）。
