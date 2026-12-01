@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/wsrh8888/beaver-server-social/commonconfig"
-	servertype "github.com/wsrh8888/beaver-server-social/types/remote/server"
+	"github.com/beaver-im/beaver-server-social/commonconfig"
+	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 // InitializeConversation 初始化会话（Beaver 网关 /beaver/api/message/chat/v1/initialize_conversation）。

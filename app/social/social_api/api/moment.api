@@ -335,7 +335,7 @@ service social {
 	post /beaver-social/api/social/like/v1/set (LikeMomentReq) returns (LikeMomentRes)
 }
 
-// 动态机器面：S2S 调用方带 S2S 机器票 访问，无终端用户身份
+// 动态机器面：S2S 调用方带 S2S Token 访问，无终端用户身份
 @server (
 	group: machine
 	middleware: JwtS2s

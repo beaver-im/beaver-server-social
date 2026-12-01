@@ -3,8 +3,8 @@ package middleware
 import (
 	"net/http"
 
-	"github.com/wsrh8888/beaver-server-social/app/social/social_api/internal/config"
-	socialjwt "github.com/wsrh8888/beaver-server-social/middleware/jwt"
+	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/config"
+	socialjwt "github.com/beaver-im/beaver-server-social/middleware/jwt"
 	"github.com/zeromicro/go-zero/rest"
 )
 

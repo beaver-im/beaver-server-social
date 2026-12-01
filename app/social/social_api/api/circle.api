@@ -460,7 +460,7 @@ service social {
 	post /beaver-social/api/social/circle/v1/member_remove (RemoveCircleMembersReq) returns (RemoveCircleMembersRes)
 }
 
-// 圈子机器面：S2S 调用方带 S2S 机器票 访问，无终端用户身份
+// 圈子机器面：S2S 调用方带 S2S Token 访问，无终端用户身份
 @server (
 	group: machine
 	middleware: JwtS2s
