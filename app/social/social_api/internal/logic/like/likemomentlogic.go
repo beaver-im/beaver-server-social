@@ -22,6 +22,8 @@
 package like
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/notification"
+	notificationtype "github.com/beaver-im/beaver-server-social/types/remote/notification"
 	"context"
 	"encoding/json"
 	"errors"
@@ -33,8 +35,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 
 	"github.com/google/uuid"
 
@@ -130,7 +130,7 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 		if !req.Status {
 			eventType = notifyconst.EventTypeMomentUnlike
 		}
-		_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
+		_, err := notification.PushEvent(l.ctx, nil, &notificationtype.PushEventReq{
 			EventType:   eventType,
 			Category:    notifyconst.CategoryMoment,
 			FromUserID:  req.UserID,

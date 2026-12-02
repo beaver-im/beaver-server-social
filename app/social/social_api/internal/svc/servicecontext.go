@@ -22,6 +22,10 @@
 package svc
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/notification"
+	"github.com/beaver-im/beaver-server-social/remote/relation"
+	"github.com/beaver-im/beaver-server-social/remote/message"
+	"github.com/beaver-im/beaver-server-social/remote/account"
 	"github.com/go-redis/redis"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/config"
 	appmiddleware "github.com/beaver-im/beaver-server-social/app/social/social_api/internal/middleware"
@@ -30,7 +34,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/core/coreredis"
 	"github.com/beaver-im/beaver-server-social/core/corerocketmq"
 	versionPkg "github.com/beaver-im/beaver-server-social/core/version"
-	"github.com/beaver-im/beaver-server-social/remote/server"
 	"github.com/zeromicro/go-zero/rest"
 	"gorm.io/gorm"
 )
@@ -78,7 +81,10 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		}
 	}
 
-	server.Init(c.Name)
+	account.Init(c.Name)
+	message.Init(c.Name)
+	relation.Init(c.Name)
+	notification.Init(c.Name)
 
 	return &ServiceContext{
 		Config:     c,

@@ -22,6 +22,8 @@
 package feed
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
 	"context"
 	"fmt"
 	"strings"
@@ -33,8 +35,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 
 	"github.com/google/uuid"
 )
@@ -73,7 +73,7 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 
 	userName := ""
 	avatar := ""
-	userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
+	userResp, err := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{
 		UserIDList: []string{req.UserID},
 	})
 	if err != nil {

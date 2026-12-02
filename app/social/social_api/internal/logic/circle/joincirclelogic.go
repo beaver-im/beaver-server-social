@@ -22,6 +22,8 @@
 package circle
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/message"
+	messagetype "github.com/beaver-im/beaver-server-social/types/remote/message"
 	"context"
 	"fmt"
 	"time"
@@ -35,8 +37,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 
 	"gorm.io/gorm"
 )
@@ -127,7 +127,7 @@ func (l *JoinCircleLogic) JoinCircle(req *types.JoinCircleReq) (resp *types.Join
 	conversationID := fmt.Sprintf("circle_%s", circleID)
 	go func() {
 		ctx := context.Background()
-		server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
+		message.InitializeConversation(ctx, nil, &messagetype.InitializeConversationReq{
 			ConversationID: conversationID,
 			Type:           3,
 			UserIDs:        []string{req.UserID},

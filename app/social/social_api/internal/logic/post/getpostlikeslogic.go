@@ -22,6 +22,8 @@
 package post
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
 	"context"
 
 	beaverlog "github.com/beaver-im/beaver-server-social/utils/beaverlog"
@@ -30,8 +32,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 type GetPostLikesLogic struct {
@@ -82,9 +82,9 @@ func (l *GetPostLikesLogic) GetPostLikes(req *types.GetPostLikesReq) (resp *type
 		userIds = append(userIds, like.UserID)
 	}
 
-	userInfoMap := make(map[string]*servertype.UserInfo)
+	userInfoMap := make(map[string]*accounttype.UserInfo)
 	if len(userIds) > 0 {
-		userResp, rpcErr := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
+		userResp, rpcErr := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{
 			UserIDList: userIds,
 		})
 		if rpcErr == nil && userResp != nil {

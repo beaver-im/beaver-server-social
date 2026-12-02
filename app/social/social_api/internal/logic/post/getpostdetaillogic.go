@@ -22,6 +22,8 @@
 package post
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
 	"context"
 	"fmt"
 
@@ -30,8 +32,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 type GetPostDetailLogic struct {
@@ -56,7 +56,7 @@ func (l *GetPostDetailLogic) GetPostDetail(req *types.GetPostDetailReq) (resp *t
 
 	// 用户信息
 	userName, avatar := "", ""
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: []string{p.UserID}})
+	userResp, _ := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{UserIDList: []string{p.UserID}})
 	if userResp != nil {
 		if info := userResp.UserInfo[p.UserID]; info != nil {
 			userName = info.NickName
@@ -96,7 +96,7 @@ func (l *GetPostDetailLogic) GetPostDetail(req *types.GetPostDetailReq) (resp *t
 		for _, item := range likes {
 			likeUserIDs = append(likeUserIDs, item.UserID)
 		}
-		likeUserResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: likeUserIDs})
+		likeUserResp, _ := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{UserIDList: likeUserIDs})
 		for _, item := range likes {
 			likeName, likeAvatar := "", ""
 			if likeUserResp != nil {
@@ -183,7 +183,7 @@ func buildCommentItems(ctx context.Context, svcCtx *svc.ServiceContext, comments
 	for id := range userIDSet {
 		userIDs = append(userIDs, id)
 	}
-	userResp, _ := server.UserListInfo(ctx, nil, &servertype.UserListInfoReq{UserIDList: userIDs})
+	userResp, _ := account.UserListInfo(ctx, nil, &accounttype.UserListInfoReq{UserIDList: userIDs})
 
 	fillUser := func(item *types.GetPostDetailCommentInfo, c social_models.CircleCommentModel) {
 		if userResp == nil {

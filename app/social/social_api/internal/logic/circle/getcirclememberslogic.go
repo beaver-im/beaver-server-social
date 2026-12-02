@@ -22,6 +22,8 @@
 package circle
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
 	"context"
 	"fmt"
 
@@ -30,8 +32,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 type GetCircleMembersLogic struct {
@@ -82,7 +82,7 @@ func (l *GetCircleMembersLogic) GetCircleMembers(req *types.GetCircleMembersReq)
 	for _, m := range members {
 		userIDs = append(userIDs, m.UserID)
 	}
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: userIDs})
+	userResp, _ := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{UserIDList: userIDs})
 
 	items := make([]types.GetCircleMembersItem, 0, len(members))
 	for _, m := range members {

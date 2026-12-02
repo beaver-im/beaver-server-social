@@ -22,6 +22,10 @@
 package comment
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
+	"github.com/beaver-im/beaver-server-social/remote/notification"
+	notificationtype "github.com/beaver-im/beaver-server-social/types/remote/notification"
 	"context"
 	"encoding/json"
 	"errors"
@@ -34,8 +38,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 
 	"github.com/google/uuid"
 
@@ -135,7 +137,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 	}
 
 	if len(userIdList) > 0 {
-		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
+		userResp, err := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{
 			UserIDList: userIdList,
 		})
 		if err == nil && userResp.UserInfo != nil {
@@ -176,7 +178,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 
 		// 通知动态作者（评论）
 		if moment.UserID != "" && moment.UserID != req.UserID {
-			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
+			_, err := notification.PushEvent(l.ctx, nil, &notificationtype.PushEventReq{
 				EventType:   notifyconst.EventTypeMomentComment,
 				Category:    notifyconst.CategoryMoment,
 				FromUserID:  req.UserID,
@@ -193,7 +195,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 
 		// 通知被回复的评论作者（回复）
 		if targetComment.UserID != "" && targetComment.UserID != req.UserID && targetComment.UserID != moment.UserID {
-			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
+			_, err := notification.PushEvent(l.ctx, nil, &notificationtype.PushEventReq{
 				EventType:   notifyconst.EventTypeMomentCommentReply,
 				Category:    notifyconst.CategoryMoment,
 				FromUserID:  req.UserID,

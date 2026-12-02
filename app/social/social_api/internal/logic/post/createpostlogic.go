@@ -22,6 +22,10 @@
 package post
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
+	"github.com/beaver-im/beaver-server-social/remote/message"
+	messagetype "github.com/beaver-im/beaver-server-social/types/remote/message"
 	"context"
 	"fmt"
 	"unicode/utf8"
@@ -32,8 +36,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 
 	"github.com/google/uuid"
 )
@@ -89,7 +91,7 @@ func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.Crea
 	}
 	conversationID := fmt.Sprintf("circle_%s", req.CircleID)
 	if len(userIDs) > 0 {
-		_, _ = server.InitializeConversation(l.ctx, nil, &servertype.InitializeConversationReq{
+		_, _ = message.InitializeConversation(l.ctx, nil, &messagetype.InitializeConversationReq{
 			ConversationID: conversationID,
 			Type:           3,
 			UserIDs:        userIDs,
@@ -97,7 +99,7 @@ func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.Crea
 	}
 
 	preview := buildPostPreview(req.Content, len(req.Files) > 0)
-	_, _ = server.SendNotificationMessage(l.ctx, nil, &servertype.SendNotificationMessageReq{
+	_, _ = message.SendNotificationMessage(l.ctx, nil, &messagetype.SendNotificationMessageReq{
 		ConversationID: conversationID,
 		MessageType:    1,
 		Content:        preview,
@@ -106,7 +108,7 @@ func (l *CreatePostLogic) CreatePost(req *types.CreatePostReq) (resp *types.Crea
 	})
 
 	userName, avatar := "", ""
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: []string{req.UserID}})
+	userResp, _ := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{UserIDList: []string{req.UserID}})
 	if userResp != nil {
 		if info := userResp.UserInfo[req.UserID]; info != nil {
 			userName = info.NickName

@@ -22,6 +22,8 @@
 package circle
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
 	"context"
 	"fmt"
 
@@ -30,8 +32,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 type GetJoinRequestListLogic struct {
@@ -78,7 +78,7 @@ func (l *GetJoinRequestListLogic) GetJoinRequestList(req *types.GetJoinRequestLi
 	for _, r := range list {
 		userIDs = append(userIDs, r.UserID)
 	}
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: userIDs})
+	userResp, _ := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{UserIDList: userIDs})
 
 	items := make([]types.GetJoinRequestListItem, 0, len(list))
 	for _, r := range list {

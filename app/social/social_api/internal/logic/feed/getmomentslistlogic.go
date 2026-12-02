@@ -22,6 +22,10 @@
 package feed
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
+	"github.com/beaver-im/beaver-server-social/remote/relation"
+	relationtype "github.com/beaver-im/beaver-server-social/types/remote/relation"
 	"context"
 	"fmt"
 	"strings"
@@ -32,8 +36,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 type GetMomentsListLogic struct {
@@ -60,7 +62,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 		}
 	}()
 	// 获取好友列表
-	friendResp, err := server.GetFriendIds(l.ctx, nil, &servertype.GetFriendIdsRequest{
+	friendResp, err := relation.GetFriendIds(l.ctx, nil, &relationtype.GetFriendIdsRequest{
 		UserID: req.UserID,
 	})
 	if err != nil {
@@ -254,9 +256,9 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	}
 
 	// 批量获取用户信息
-	userInfoMap := make(map[string]*servertype.UserInfo)
+	userInfoMap := make(map[string]*accounttype.UserInfo)
 	if len(userIdList) > 0 {
-		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
+		userResp, err := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{
 			UserIDList: userIdList,
 		})
 		if err != nil {
@@ -310,7 +312,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	return resp, nil
 }
 
-func convertListComments(comments []social_models.MomentCommentModel, userInfoMap map[string]*servertype.UserInfo) []types.GetMomentsCommentInfo {
+func convertListComments(comments []social_models.MomentCommentModel, userInfoMap map[string]*accounttype.UserInfo) []types.GetMomentsCommentInfo {
 	var result []types.GetMomentsCommentInfo
 	for _, comment := range comments {
 		userName := ""
@@ -335,7 +337,7 @@ func convertListComments(comments []social_models.MomentCommentModel, userInfoMa
 	return result
 }
 
-func convertListLikes(likes []social_models.MomentLikeModel, userInfoMap map[string]*servertype.UserInfo) []types.GetMomentsLikeInfo {
+func convertListLikes(likes []social_models.MomentLikeModel, userInfoMap map[string]*accounttype.UserInfo) []types.GetMomentsLikeInfo {
 	var result []types.GetMomentsLikeInfo
 	for _, like := range likes {
 		userName := ""

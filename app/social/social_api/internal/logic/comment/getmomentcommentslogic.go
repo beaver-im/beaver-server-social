@@ -22,6 +22,8 @@
 package comment
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
 	"context"
 	"fmt"
 
@@ -31,8 +33,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 type GetMomentCommentsLogic struct {
@@ -126,9 +126,9 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 			userIdList = append(userIdList, uid)
 		}
 
-		userInfoMap := make(map[string]*servertype.UserInfo)
+		userInfoMap := make(map[string]*accounttype.UserInfo)
 		if len(userIdList) > 0 {
-			userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
+			userResp, err := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{
 				UserIDList: userIdList,
 			})
 			if err != nil {
@@ -269,9 +269,9 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 	}
 
 	// 批量获取用户信息
-	userInfoMap := make(map[string]*servertype.UserInfo)
+	userInfoMap := make(map[string]*accounttype.UserInfo)
 	if len(userIdList) > 0 {
-		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
+		userResp, err := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{
 			UserIDList: userIdList,
 		})
 		if err != nil {
