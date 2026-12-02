@@ -17,7 +17,7 @@
 - 根 `main.go -db` 使用源码内本地 DSN，负责 `beaver_social` 的建库与 AutoMigrate；业务启动不迁移。
 - 修改前检查暂存、未暂存和未跟踪差异；不覆盖他人工作，不擅自暂存、提交、推送、还原。
 - 不读取或输出真实密钥、Token、DSN 或用户隐私；部署、迁移、启动、压测另行授权。
-- Go 文件保留 `beaver-server-header-v1` 完整双语版权头；日志 `text` 用中文，结构化数据放 `data`。
+- Go 文件保留完整双语版权头（`SPDX-License-Identifier: MIT`）；日志 `text` 用中文，结构化数据放 `data`。
 
 ## 任务入口
 

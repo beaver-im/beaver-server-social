@@ -73,7 +73,7 @@ go test ./...
   cd app/social/social_api
   goctl api go -api social_api.api -dir . --home ../../../template
   ```
-- **Copyright Header**: Keep the `beaver-server-header-v1` bilingual license header on Go source files.
+- **Copyright Header**: Keep the MIT license header (`SPDX-License-Identifier: MIT`) on Go source files.
 - **Single DB**: `DB` connects to `beaver_social`; circle and moment tables share one connection and are distinguished by `circle_*` / `moment_*` prefixes. Outbound calls to core IM go through `remote/server` S2S HTTP APIs.
 - **Logging**: Use `utils/beaverlog` (`logger.Info / Warn / Error(model.LogMsg{Text, Data})`), with Chinese `text` and structured `data`. Never log tokens or DSNs.
 - **Handbook Check**: Run `node scripts/check-knowledge.mjs` whenever modifying `docs/` or `AGENTS.md`.
