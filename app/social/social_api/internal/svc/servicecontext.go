@@ -79,7 +79,7 @@ func NewServiceContext(c config.Config) *ServiceContext {
 		}
 	}
 
-	server.Init(c.Name, commonconfig.TeamSecret("beaver"))
+	server.Init(c.Name+"_api", commonconfig.TeamSecret("beaver"))
 
 	return &ServiceContext{
 		Config:     c,
