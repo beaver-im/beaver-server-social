@@ -15,9 +15,9 @@
 #   - S2S.Secret（本仓入站验票）仅本仓东西向入站验票，不再同步网关
 #   - S2S.Clients.beaver-server.ClientSecret == beaver-server 侧 open 签发给 server 的值
 #   - S2S.Clients.beaver-backend.ClientSecret == beaver-backend 侧 open 签发给 backend 的值
-#   - RemoteProxy.Beaver.ClientSecret == beaver-server 侧 core 签发给 open 的值
-#   - RemoteProxy.Ai.ClientSecret   == beaver-ai 侧 ai 签发给 open 的值
-#   - RemoteProxy.Doc.ClientSecret  == beaver-online 侧 doc 签发给 open 的值
+#   - RemoteProxy.account.ClientSecret == beaver-server 侧 core 签发给 open 的值
+#   - RemoteProxy.agent.ClientSecret   == beaver-ai 侧 ai 签发给 open 的值
+#   - RemoteProxy.office.ClientSecret  == beaver-online 侧 doc 签发给 open 的值
 #   - 出站统一走 RemoteProxy.* 的 client_credentials 换票，本服务不自签机器票、不持有对端团队的共用密钥
 
 rules:
@@ -47,13 +47,13 @@ rules:
 
   # ========== 服务地址 ==========
   addresses:
-    - name: 主站 beaver-server 网关地址（RemoteProxy.Beaver）
+    - name: 主站 beaver-server 网关地址（RemoteProxy.account）
       old: "REPLACE_ME_OLD_06"
       new: "REPLACE_ME_NEW_06"
-    - name: AI 服务地址（RemoteProxy.Ai，ai_api 22200 / agent_api 22300）
+    - name: AI 服务地址（RemoteProxy.agent，ai_api 22200 / agent_api 22300）
       old: "REPLACE_ME_OLD_07"
       new: "REPLACE_ME_NEW_07"
-    - name: 在线文档地址（RemoteProxy.Doc，doc_api 22400）
+    - name: 在线文档地址（RemoteProxy.office，doc_api 22400）
       old: "REPLACE_ME_OLD_08"
       new: "REPLACE_ME_NEW_08"
     - name: 对外域名 Domain（开发者控制台调用主站的地址）
@@ -71,7 +71,7 @@ rules:
   s2s:
     # core 团队签发
     core:
-      - name: core 签发给 open（RemoteProxy.Beaver.ClientSecret）
+      - name: core 签发给 open（RemoteProxy.account.ClientSecret）
         key: CORE_OPEN
         old: "REPLACE_ME_OLD_11"
         new: "REPLACE_ME_NEW_11"
@@ -93,14 +93,14 @@ rules:
 
     # ai 团队签发
     ai:
-      - name: ai 签发给 open（RemoteProxy.Ai.ClientSecret）
+      - name: ai 签发给 open（RemoteProxy.agent.ClientSecret）
         key: AI_OPEN
         old: "REPLACE_ME_OLD_15"
         new: "REPLACE_ME_NEW_15"
 
     # doc 团队签发（beaver-server-online）
     doc:
-      - name: doc 签发给 open（RemoteProxy.Doc.ClientSecret）
+      - name: doc 签发给 open（RemoteProxy.office.ClientSecret）
         key: DOC_OPEN
         old: "REPLACE_ME_OLD_16"
         new: "REPLACE_ME_NEW_16"

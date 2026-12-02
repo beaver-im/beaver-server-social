@@ -1,5 +1,5 @@
 services:
-  social_api:
+  social:
     image: wsrh8888/social_api:3.0.4
     container_name: social_api
     network_mode: "host"
