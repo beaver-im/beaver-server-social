@@ -67,7 +67,7 @@ func (l *CreateMomentLogic) CreateMoment(req *types.CreateMomentReq) (resp *type
 	}
 
 	// 插入数据库
-	if err := l.svcCtx.MomentDB.Create(&moment).Error; err != nil {
+	if err := l.svcCtx.DB.Create(&moment).Error; err != nil {
 		return nil, fmt.Errorf("failed to create moment: %v", err)
 	}
 

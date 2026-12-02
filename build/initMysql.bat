@@ -1,5 +1,5 @@
 @echo off
-REM 初始化 beaver_circle / beaver_moment 库表（圈子/动态）
+REM 初始化 beaver_social 库表（圈子/动态）
 setlocal enabledelayedexpansion
 
 for %%i in ("%~dp0..") do set "ROOT_DIR=%%~fi"

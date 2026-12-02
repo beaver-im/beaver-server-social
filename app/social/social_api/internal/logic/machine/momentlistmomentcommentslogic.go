@@ -46,7 +46,7 @@ func NewMomentListMomentCommentsLogic(ctx context.Context, svcCtx *svc.ServiceCo
 }
 
 func (l *MomentListMomentCommentsLogic) MomentListMomentComments(req *types.MachineListMomentCommentsReq) (resp *types.MachineListMomentCommentsRes, err error) {
-	db := l.svcCtx.MomentDB.Model(&social_models.MomentCommentModel{}).Where("moment_id = ?", req.MomentId)
+	db := l.svcCtx.DB.Model(&social_models.MomentCommentModel{}).Where("moment_id = ?", req.MomentId)
 
 	var total int64
 	db.Count(&total)

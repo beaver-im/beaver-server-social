@@ -73,7 +73,7 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 	// 如果带 parentId，查询该顶层评论下的子回复（专用二级评论接口）
 	if req.ParentId != "" {
 		var parent social_models.MomentCommentModel
-		if err := l.svcCtx.MomentDB.Where("comment_id = ? AND is_deleted = false", req.ParentId).First(&parent).Error; err != nil {
+		if err := l.svcCtx.DB.Where("comment_id = ? AND is_deleted = false", req.ParentId).First(&parent).Error; err != nil {
 			return nil, err
 		}
 		if parent.MomentID != req.MomentID {
@@ -85,7 +85,7 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 
 		// 子评论总数
 		var totalCount int64
-		if err := l.svcCtx.MomentDB.Model(&social_models.MomentCommentModel{}).
+		if err := l.svcCtx.DB.Model(&social_models.MomentCommentModel{}).
 			Where("moment_id = ? AND is_deleted = false AND parent_id = ?", req.MomentID, req.ParentId).
 			Count(&totalCount).Error; err != nil {
 			return nil, err
@@ -93,7 +93,7 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 
 		// 分页子评论
 		var children []social_models.MomentCommentModel
-		if err := l.svcCtx.MomentDB.Where("moment_id = ? AND is_deleted = false AND parent_id = ?", req.MomentID, req.ParentId).
+		if err := l.svcCtx.DB.Where("moment_id = ? AND is_deleted = false AND parent_id = ?", req.MomentID, req.ParentId).
 			Order("created_at DESC").
 			Offset(offset).
 			Limit(limit).
@@ -114,7 +114,7 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 		replyTargetMap := make(map[string]social_models.MomentCommentModel)
 		if len(replyIds) > 0 {
 			var replyTargets []social_models.MomentCommentModel
-			l.svcCtx.MomentDB.Where("comment_id IN (?)", replyIds).Find(&replyTargets)
+			l.svcCtx.DB.Where("comment_id IN (?)", replyIds).Find(&replyTargets)
 			for _, rt := range replyTargets {
 				replyTargetMap[rt.CommentID] = rt
 				userIds[rt.UserID] = true
@@ -182,14 +182,14 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 	// 顶层条件：兼容空字符串、NULL、纯空格
 	baseTopWhere := "moment_id = ? AND is_deleted = false AND (parent_id IS NULL OR TRIM(parent_id) = '')"
 	var totalCount int64
-	if err := l.svcCtx.MomentDB.Model(&social_models.MomentCommentModel{}).
+	if err := l.svcCtx.DB.Model(&social_models.MomentCommentModel{}).
 		Where(baseTopWhere, req.MomentID).
 		Count(&totalCount).Error; err != nil {
 		return nil, err
 	}
 
 	var topComments []social_models.MomentCommentModel
-	if err := l.svcCtx.MomentDB.Where(baseTopWhere, req.MomentID).
+	if err := l.svcCtx.DB.Where(baseTopWhere, req.MomentID).
 		Order("created_at DESC").
 		Order("comment_id DESC").
 		Offset(offset).
@@ -211,7 +211,7 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 		for _, c := range topComments {
 			parentIDs = append(parentIDs, c.CommentID)
 		}
-		l.svcCtx.MomentDB.Model(&social_models.MomentCommentModel{}).
+		l.svcCtx.DB.Model(&social_models.MomentCommentModel{}).
 			Where("parent_id IN (?) AND is_deleted = false", parentIDs).
 			Select("parent_id, COUNT(*) as count").
 			Group("parent_id").
@@ -222,7 +222,7 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 
 		// 取预览 children
 		var children []social_models.MomentCommentModel
-		l.svcCtx.MomentDB.Where("parent_id IN (?) AND is_deleted = false", parentIDs).
+		l.svcCtx.DB.Where("parent_id IN (?) AND is_deleted = false", parentIDs).
 			Order("created_at DESC").
 			Find(&children)
 		countPerParent := make(map[string]int)
@@ -256,7 +256,7 @@ func (l *GetMomentCommentsLogic) GetMomentComments(req *types.GetMomentCommentsR
 			replyIdList = append(replyIdList, id)
 		}
 		var replyTargets []social_models.MomentCommentModel
-		l.svcCtx.MomentDB.Where("comment_id IN (?)", replyIdList).Find(&replyTargets)
+		l.svcCtx.DB.Where("comment_id IN (?)", replyIdList).Find(&replyTargets)
 		for _, rt := range replyTargets {
 			replyTargetMap[rt.CommentID] = rt
 			userIds[rt.UserID] = true

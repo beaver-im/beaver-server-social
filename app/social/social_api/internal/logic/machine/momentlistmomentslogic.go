@@ -46,7 +46,7 @@ func NewMomentListMomentsLogic(ctx context.Context, svcCtx *svc.ServiceContext) 
 }
 
 func (l *MomentListMomentsLogic) MomentListMoments(req *types.MachineListMomentsReq) (resp *types.MachineListMomentsRes, err error) {
-	db := l.svcCtx.MomentDB.Model(&social_models.MomentModel{})
+	db := l.svcCtx.DB.Model(&social_models.MomentModel{})
 	// 不带任何过滤条件时（管理后台全量列表）也不过滤软删除，由调用方按 is_deleted 字段自行筛选；
 	// 指定 moment_id / user_id / keywords 时按条件过滤，仍包含软删除记录（管理后台要能看到）。
 	if req.MomentId != "" {

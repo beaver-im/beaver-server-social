@@ -46,7 +46,7 @@ We take security vulnerabilities in **beaver-server-social** seriously. If you d
 
 ## 🔍 Security Practices in This Repository
 
-- **S2S Auth & Dual-DB Isolation**: Protected routes enforce `JwtS2s` (`social:internal`); `social_api` isolates `beaver_circle` and `beaver_moment` into separate database contexts without cross-DB joins or transactions.
+- **S2S Auth & Single DB**: Protected routes enforce `JwtS2s` (`social:internal`); `social_api` uses one `beaver_social` database with table prefixes (`circle_*` / `moment_*`) separating circle and moment ownership.
 - **Fail-Closed Startup**: Missing `S2S.Secret`, `S2S.Clients`, or required `RemoteProxy` addresses panic at startup.
 - **Production Deployment**: Rotate local placeholder DSNs and `S2S.Secret` in `etc/social.yaml` and `deploy/` before production use.
 

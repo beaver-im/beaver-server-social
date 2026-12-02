@@ -23,8 +23,8 @@
 //
 // 用法：go run main.go -db
 //
-// 对齐 beaver-server/main.go：本仓按域分库，负责 beaver_circle 与 beaver_moment，
-// 只做建库与各域表结构初始化，不承载任何业务启停逻辑。
+// 对齐 beaver-server/main.go：本仓使用单一 beaver_social 库，
+// 只做建库与全部社交表结构初始化，不承载任何业务启停逻辑。
 package main
 
 import (
@@ -36,12 +36,10 @@ import (
 )
 
 const (
-	// 与 app/{circle,moment}/*/etc/*.yaml、deploy/{circle,moment}_*/*.yaml 的 Mysql.DataSource 一致
-	serverDSN    = "root:123456@tcp(127.0.0.1:3306)/?charset=utf8mb4&parseTime=True&loc=Local"
-	circleDSN    = "root:123456@tcp(127.0.0.1:3306)/beaver_circle?charset=utf8mb4&parseTime=True&loc=Local"
-	momentDSN    = "root:123456@tcp(127.0.0.1:3306)/beaver_moment?charset=utf8mb4&parseTime=True&loc=Local"
-	circleDBName = "beaver_circle"
-	momentDBName = "beaver_moment"
+	// 与 app/social/social_api/etc/social.yaml、deploy/social/social_api.yaml 的 Mysql.DataSource 一致
+	serverDSN = "root:123456@tcp(127.0.0.1:3306)/?charset=utf8mb4&parseTime=True&loc=Local"
+	socialDSN = "root:123456@tcp(127.0.0.1:3306)/beaver_social?charset=utf8mb4&parseTime=True&loc=Local"
+	dbName    = "beaver_social"
 )
 
 type Options struct {
@@ -51,7 +49,7 @@ type Options struct {
 // go run main.go -db
 func main() {
 	var opt Options
-	flag.BoolVar(&opt.DB, "db", false, "初始化 beaver_circle / beaver_moment 库表")
+	flag.BoolVar(&opt.DB, "db", false, "初始化 beaver_social 库表")
 	flag.Parse()
 
 	if !opt.DB {
@@ -59,16 +57,14 @@ func main() {
 	}
 
 	serverDB := coregorm.InitGorm(serverDSN)
-	for _, name := range []string{circleDBName, momentDBName} {
-		if err := serverDB.Exec("CREATE DATABASE IF NOT EXISTS `" + name + "` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci").Error; err != nil {
-			fmt.Printf("创建数据库 %s 失败: %v\n", name, err)
-			return
-		}
+	if err := serverDB.Exec("CREATE DATABASE IF NOT EXISTS `" + dbName + "` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci").Error; err != nil {
+		fmt.Printf("创建数据库 %s 失败: %v\n", dbName, err)
+		return
 	}
 
-	circleDB := coregorm.InitGorm(circleDSN)
-	circleDB.Exec("SET FOREIGN_KEY_CHECKS = 0")
-	if err := circleDB.AutoMigrate(
+	db := coregorm.InitGorm(socialDSN)
+	db.Exec("SET FOREIGN_KEY_CHECKS = 0")
+	if err := db.AutoMigrate(
 		&social_models.CircleModel{},
 		&social_models.CircleMemberModel{},
 		&social_models.CircleJoinRequestModel{},
@@ -76,24 +72,14 @@ func main() {
 		&social_models.CirclePostModel{},
 		&social_models.CircleCommentModel{},
 		&social_models.CircleLikeModel{},
-	); err != nil {
-		fmt.Printf("%s 表结构生成失败: %v\n", circleDBName, err)
-		return
-	}
-	circleDB.Exec("SET FOREIGN_KEY_CHECKS = 1")
-	fmt.Printf("%s 表结构生成成功\n", circleDBName)
-
-	momentDB := coregorm.InitGorm(momentDSN)
-	momentDB.Exec("SET FOREIGN_KEY_CHECKS = 0")
-	if err := momentDB.AutoMigrate(
 		&social_models.MomentModel{},
 		&social_models.MomentCommentModel{},
 		&social_models.MomentLikeModel{},
 	); err != nil {
-		fmt.Printf("%s 表结构生成失败: %v\n", momentDBName, err)
+		fmt.Printf("%s 表结构生成失败: %v\n", dbName, err)
 		return
 	}
-	momentDB.Exec("SET FOREIGN_KEY_CHECKS = 1")
-	fmt.Printf("%s 表结构生成成功\n", momentDBName)
+	db.Exec("SET FOREIGN_KEY_CHECKS = 1")
+	fmt.Printf("%s 表结构生成成功\n", dbName)
 	fmt.Println("所有库表结构生成完成")
 }

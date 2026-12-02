@@ -35,12 +35,11 @@ import (
 	"gorm.io/gorm"
 )
 
-// ServiceContext 一个进程同时承载 circle / moment 两个模块，按域分库各自持有连接。
+// ServiceContext 一个进程同时承载 circle / moment 两个模块，共用一个 beaver_social 连接。
 type ServiceContext struct {
-	Config   config.Config
-	DB       *gorm.DB // beaver_circle
-	MomentDB *gorm.DB // beaver_moment
-	Redis    *redis.Client
+	Config config.Config
+	DB     *gorm.DB // beaver_social
+	Redis  *redis.Client
 	// circle 模块专用：增量同步版本号生成器 + 消息队列。
 	VersionGen *versionPkg.VersionGenerator
 	RocketMQ   *corerocketmq.Client
@@ -49,8 +48,7 @@ type ServiceContext struct {
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
-	circleDB := coregorm.InitGorm(c.Mysql.DataSource)
-	momentDB := coregorm.InitGorm(c.MomentMysql.DataSource)
+	db := coregorm.InitGorm(c.Mysql.DataSource)
 	redisClient := coreredis.InitRedis(c.Redis.Addr, c.Redis.Password, c.Redis.Db)
 	mqClient := corerocketmq.InitRocketMQ(corerocketmq.Options{
 		Addr:      c.RocketMQ.Addr,
@@ -85,10 +83,9 @@ func NewServiceContext(c config.Config) *ServiceContext {
 
 	return &ServiceContext{
 		Config:     c,
-		DB:         circleDB,
-		MomentDB:   momentDB,
+		DB:         db,
 		Redis:      redisClient,
-		VersionGen: versionPkg.NewVersionGenerator(redisClient, circleDB),
+		VersionGen: versionPkg.NewVersionGenerator(redisClient, db),
 		RocketMQ:   mqClient,
 		JwtS2s:     appmiddleware.NewJwtS2sMiddleware(c).Handle,
 	}

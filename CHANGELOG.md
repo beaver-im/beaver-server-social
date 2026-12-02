@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Complete open-source documentation (`README.md`, `README_EN.md`, `LICENSE`, `LEGAL.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`)
 
+### Changed
+- Consolidated circle and moment storage into a single `beaver_social` database; removed `MomentMysql` config and `MomentDB` connection.
+
 ## [3.0.4] - 2026-11-28
 
 ### Changed

@@ -61,7 +61,7 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 
 	// 查询动态作者
 	var moment social_models.MomentModel
-	if err := l.svcCtx.MomentDB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
+	if err := l.svcCtx.DB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
 		First(&moment).Error; err != nil {
 		return nil, errors.New("moment not found")
 	}
@@ -75,10 +75,10 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 		}
 
 		// 检查是否已点赞
-		result := l.svcCtx.MomentDB.Where("moment_id = ? AND user_id = ?", req.MomentID, req.UserID).First(&like)
+		result := l.svcCtx.DB.Where("moment_id = ? AND user_id = ?", req.MomentID, req.UserID).First(&like)
 		if errors.Is(result.Error, gorm.ErrRecordNotFound) {
 			// 未找到记录，进行点赞
-			if err := l.svcCtx.MomentDB.Create(&like).Error; err != nil {
+			if err := l.svcCtx.DB.Create(&like).Error; err != nil {
 				return nil, err
 			}
 			likeId = like.LikeID
@@ -88,7 +88,7 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 		} else {
 			// 记录存在，如果被软删除了则恢复
 			if like.IsDeleted {
-				if err := l.svcCtx.MomentDB.Model(&like).Update("is_deleted", false).Error; err != nil {
+				if err := l.svcCtx.DB.Model(&like).Update("is_deleted", false).Error; err != nil {
 					return nil, err
 				}
 				likeId = like.LikeID
@@ -101,14 +101,14 @@ func (l *LikeMomentLogic) LikeMoment(req *types.LikeMomentReq) (resp *types.Like
 	} else {
 		// 取消点赞操作（软删除）
 		var existing social_models.MomentLikeModel
-		res := l.svcCtx.MomentDB.Where("moment_id = ? AND user_id = ? AND is_deleted = false", req.MomentID, req.UserID).First(&existing)
+		res := l.svcCtx.DB.Where("moment_id = ? AND user_id = ? AND is_deleted = false", req.MomentID, req.UserID).First(&existing)
 		if errors.Is(res.Error, gorm.ErrRecordNotFound) {
 			return &types.LikeMomentRes{}, nil
 		}
 		if res.Error != nil {
 			return nil, res.Error
 		}
-		if err := l.svcCtx.MomentDB.Model(&existing).Update("is_deleted", true).Error; err != nil {
+		if err := l.svcCtx.DB.Model(&existing).Update("is_deleted", true).Error; err != nil {
 			return nil, err
 		}
 		likeId = existing.LikeID

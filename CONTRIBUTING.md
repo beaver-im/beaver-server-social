@@ -24,7 +24,7 @@ Check existing issues first to avoid duplicates, then open an issue with reprodu
 
 ### 💡 Suggesting Enhancements
 
-Open an issue describing the problem statement, proposed solution, and impact on `app/social/social_api/api/*.api` contracts or the `beaver_circle` / `beaver_moment` schemas.
+Open an issue describing the problem statement, proposed solution, and impact on `app/social/social_api/api/*.api` contracts or the `beaver_social` schema.
 
 ### 🔧 Code Contributions
 
@@ -39,7 +39,7 @@ Open an issue describing the problem statement, proposed solution, and impact on
 
 - Go >= 1.26 (pinned in [go.mod](go.mod): `1.26.8`)
 - `goctl` (matching go-zero `v1.7.4`)
-- MySQL >= 8.0 (`beaver_circle` & `beaver_moment`)
+- MySQL >= 8.0 (`beaver_social`)
 - Redis >= 6.0
 - ETCD >= 3.5
 - RocketMQ (for circle sync/event delivery)
@@ -57,7 +57,7 @@ git remote add upstream https://github.com/beaver-im/beaver-server-social.git
 # 3. Install dependencies
 go mod tidy
 
-# 4. Initialize beaver_circle and beaver_moment databases and tables
+# 4. Initialize the beaver_social database and tables
 go run main.go -db
 
 # 5. Build & test
@@ -74,7 +74,7 @@ go test ./...
   goctl api go -api social_api.api -dir . --home ../../../template
   ```
 - **Copyright Header**: Keep the `beaver-server-header-v1` bilingual license header on Go source files.
-- **Dual-DB Isolation**: Keep `DB` (`beaver_circle`) and `MomentDB` (`beaver_moment`) strictly isolated with no cross-DB joins or shared transactions. Outbound calls to core IM go through `remote/server` S2S HTTP APIs.
+- **Single DB**: `DB` connects to `beaver_social`; circle and moment tables share one connection and are distinguished by `circle_*` / `moment_*` prefixes. Outbound calls to core IM go through `remote/server` S2S HTTP APIs.
 - **Logging**: Use `utils/beaverlog` (`logger.Info / Warn / Error(model.LogMsg{Text, Data})`), with Chinese `text` and structured `data`. Never log tokens or DSNs.
 - **Handbook Check**: Run `node scripts/check-knowledge.mjs` whenever modifying `docs/` or `AGENTS.md`.
 

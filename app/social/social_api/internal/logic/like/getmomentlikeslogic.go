@@ -72,7 +72,7 @@ func (l *GetMomentLikesLogic) GetMomentLikes(req *types.GetMomentLikesReq) (resp
 
 	// 获取点赞总数
 	var totalCount int64
-	if err := l.svcCtx.MomentDB.Model(&social_models.MomentLikeModel{}).
+	if err := l.svcCtx.DB.Model(&social_models.MomentLikeModel{}).
 		Where("moment_id = ? AND is_deleted = false", req.MomentID).
 		Count(&totalCount).Error; err != nil {
 		return nil, err
@@ -80,7 +80,7 @@ func (l *GetMomentLikesLogic) GetMomentLikes(req *types.GetMomentLikesReq) (resp
 
 	// 获取分页点赞数据
 	var likes []social_models.MomentLikeModel
-	if err := l.svcCtx.MomentDB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
+	if err := l.svcCtx.DB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
 		Order("created_at DESC").
 		Offset(offset).
 		Limit(limit).

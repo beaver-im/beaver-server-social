@@ -47,7 +47,7 @@ func NewMomentDeleteMomentCommentsLogic(ctx context.Context, svcCtx *svc.Service
 
 func (l *MomentDeleteMomentCommentsLogic) MomentDeleteMomentComments(req *types.MachineDeleteMomentCommentsReq) (resp *types.MachineDeleteMomentCommentsRes, err error) {
 	if len(req.CommentIds) > 0 {
-		if err = l.svcCtx.MomentDB.Model(&social_models.MomentCommentModel{}).Where("comment_id IN ?", req.CommentIds).Update("is_deleted", true).Error; err != nil {
+		if err = l.svcCtx.DB.Model(&social_models.MomentCommentModel{}).Where("comment_id IN ?", req.CommentIds).Update("is_deleted", true).Error; err != nil {
 			return nil, err
 		}
 	}

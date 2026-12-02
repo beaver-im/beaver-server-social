@@ -51,7 +51,7 @@ func (l *MomentUpdateMomentLogic) MomentUpdateMoment(req *types.MachineUpdateMom
 		updates["is_deleted"] = *req.IsDeleted
 	}
 	if len(updates) > 0 {
-		if err = l.svcCtx.MomentDB.Model(&social_models.MomentModel{}).Where("moment_id = ?", req.MomentId).Updates(updates).Error; err != nil {
+		if err = l.svcCtx.DB.Model(&social_models.MomentModel{}).Where("moment_id = ?", req.MomentId).Updates(updates).Error; err != nil {
 			return nil, err
 		}
 	}

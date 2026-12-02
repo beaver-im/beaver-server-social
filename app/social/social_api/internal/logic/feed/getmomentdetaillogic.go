@@ -63,7 +63,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 	}()
 	// 获取动态信息
 	var moment social_models.MomentModel
-	if err := l.svcCtx.MomentDB.Where("moment_id = ? AND is_deleted = false", req.MomentID).First(&moment).Error; err != nil {
+	if err := l.svcCtx.DB.Where("moment_id = ? AND is_deleted = false", req.MomentID).First(&moment).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return nil, fmt.Errorf("moment not found")
 		}
@@ -85,7 +85,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 
 	// 获取评论数量
 	var commentCount int64
-	if err := l.svcCtx.MomentDB.Model(&social_models.MomentCommentModel{}).
+	if err := l.svcCtx.DB.Model(&social_models.MomentCommentModel{}).
 		Where("moment_id = ? AND is_deleted = false", req.MomentID).
 		Count(&commentCount).Error; err != nil {
 		return nil, err
@@ -93,7 +93,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 
 	// 获取点赞数量
 	var likeCount int64
-	if err := l.svcCtx.MomentDB.Model(&social_models.MomentLikeModel{}).
+	if err := l.svcCtx.DB.Model(&social_models.MomentLikeModel{}).
 		Where("moment_id = ? AND is_deleted = false", req.MomentID).
 		Count(&likeCount).Error; err != nil {
 		return nil, err
@@ -103,7 +103,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 	var isLiked bool
 	if req.UserID != "" {
 		var likeExists int64
-		if err := l.svcCtx.MomentDB.Model(&social_models.MomentLikeModel{}).
+		if err := l.svcCtx.DB.Model(&social_models.MomentLikeModel{}).
 			Where("moment_id = ? AND user_id = ? AND is_deleted = false", req.MomentID, req.UserID).
 			Limit(1).
 			Count(&likeExists).Error; err == nil && likeExists > 0 {
@@ -114,7 +114,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 	// 获取最新的20条顶层评论
 	var topComments []social_models.MomentCommentModel
 	if commentCount > 0 {
-		if err := l.svcCtx.MomentDB.Where("moment_id = ? AND is_deleted = false AND parent_id = ''", req.MomentID).
+		if err := l.svcCtx.DB.Where("moment_id = ? AND is_deleted = false AND parent_id = ''", req.MomentID).
 			Order("created_at DESC").
 			Limit(20).
 			Find(&topComments).Error; err != nil {
@@ -133,7 +133,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 		for _, c := range topComments {
 			parentIDs = append(parentIDs, c.CommentID)
 		}
-		l.svcCtx.MomentDB.Model(&social_models.MomentCommentModel{}).
+		l.svcCtx.DB.Model(&social_models.MomentCommentModel{}).
 			Where("parent_id IN (?) AND is_deleted = false", parentIDs).
 			Select("parent_id, COUNT(*) as count").
 			Group("parent_id").
@@ -152,7 +152,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 			parentIDs = append(parentIDs, c.CommentID)
 		}
 		var children []social_models.MomentCommentModel
-		l.svcCtx.MomentDB.Where("parent_id IN (?) AND is_deleted = false", parentIDs).
+		l.svcCtx.DB.Where("parent_id IN (?) AND is_deleted = false", parentIDs).
 			Order("created_at DESC").
 			Find(&children)
 		childCount := make(map[string]int)
@@ -167,7 +167,7 @@ func (l *GetMomentDetailLogic) GetMomentDetail(req *types.GetMomentDetailReq) (r
 	// 获取最新的50个点赞
 	var likes []social_models.MomentLikeModel
 	if likeCount > 0 {
-		if err := l.svcCtx.MomentDB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
+		if err := l.svcCtx.DB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
 			Order("created_at DESC").
 			Limit(50).
 			Find(&likes).Error; err != nil {

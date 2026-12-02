@@ -28,7 +28,7 @@ rules:
       new: "REPLACE_ME_NEW_01"
 
   mysql:
-    - name: MySQL DSN（root 密码 + 宿主映射端口 42718；库 beaver_circle 不变）
+    - name: MySQL DSN（root 密码 + 宿主映射端口 42718；库 beaver_social 不变）
       old: "REPLACE_ME_OLD_02"
       new: "REPLACE_ME_NEW_02"
 

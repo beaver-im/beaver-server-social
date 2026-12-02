@@ -27,7 +27,7 @@ import (
 	"github.com/zeromicro/go-zero/rest"
 )
 
-// Config social_api 单进程配置：按域分库，circle 与 moment 各一个数据源。
+// Config social_api 单进程配置：circle 与 moment 共用一个 beaver_social 数据源。
 type Config struct {
 	rest.RestConf
 	Auth struct {
@@ -35,9 +35,6 @@ type Config struct {
 		AccessExpire int
 	}
 	Mysql struct {
-		DataSource string
-	}
-	MomentMysql struct {
 		DataSource string
 	}
 	Redis struct {

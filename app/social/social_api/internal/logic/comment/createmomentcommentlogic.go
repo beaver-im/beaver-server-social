@@ -71,7 +71,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 	// - replyToCommentId 指向具体被回复的评论（可为顶层或子评论）
 	var targetComment social_models.MomentCommentModel
 	if replyToCommentId != "" {
-		if err := l.svcCtx.MomentDB.Where("comment_id = ? AND is_deleted = false", replyToCommentId).
+		if err := l.svcCtx.DB.Where("comment_id = ? AND is_deleted = false", replyToCommentId).
 			First(&targetComment).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return nil, errors.New("reply comment not found")
@@ -89,7 +89,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 		}
 	} else if parentId != "" {
 		// 直接指定 parentId，要求它必须是顶层，防止出现第三层
-		if err := l.svcCtx.MomentDB.Where("comment_id = ? AND is_deleted = false", parentId).
+		if err := l.svcCtx.DB.Where("comment_id = ? AND is_deleted = false", parentId).
 			First(&targetComment).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return nil, errors.New("parent comment not found")
@@ -115,13 +115,13 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 		ReplyToCommentID: replyToCommentId,
 	}
 
-	if err := l.svcCtx.MomentDB.Create(&comment).Error; err != nil {
+	if err := l.svcCtx.DB.Create(&comment).Error; err != nil {
 		return nil, err
 	}
 
 	// 查询动态作者
 	var moment social_models.MomentModel
-	if err := l.svcCtx.MomentDB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
+	if err := l.svcCtx.DB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
 		First(&moment).Error; err != nil {
 		return nil, errors.New("moment not found")
 	}
