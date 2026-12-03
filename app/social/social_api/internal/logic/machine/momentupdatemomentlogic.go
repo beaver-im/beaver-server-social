@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package machine
@@ -51,7 +49,7 @@ func (l *MomentUpdateMomentLogic) MomentUpdateMoment(req *types.MachineUpdateMom
 		updates["is_deleted"] = *req.IsDeleted
 	}
 	if len(updates) > 0 {
-		if err = l.svcCtx.MomentDB.Model(&social_models.MomentModel{}).Where("moment_id = ?", req.MomentId).Updates(updates).Error; err != nil {
+		if err = l.svcCtx.DB.Model(&social_models.MomentModel{}).Where("moment_id = ?", req.MomentId).Updates(updates).Error; err != nil {
 			return nil, err
 		}
 	}

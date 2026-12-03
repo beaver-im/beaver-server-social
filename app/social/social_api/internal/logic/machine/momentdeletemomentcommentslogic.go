@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package machine
@@ -47,7 +45,7 @@ func NewMomentDeleteMomentCommentsLogic(ctx context.Context, svcCtx *svc.Service
 
 func (l *MomentDeleteMomentCommentsLogic) MomentDeleteMomentComments(req *types.MachineDeleteMomentCommentsReq) (resp *types.MachineDeleteMomentCommentsRes, err error) {
 	if len(req.CommentIds) > 0 {
-		if err = l.svcCtx.MomentDB.Model(&social_models.MomentCommentModel{}).Where("comment_id IN ?", req.CommentIds).Update("is_deleted", true).Error; err != nil {
+		if err = l.svcCtx.DB.Model(&social_models.MomentCommentModel{}).Where("comment_id IN ?", req.CommentIds).Update("is_deleted", true).Error; err != nil {
 			return nil, err
 		}
 	}

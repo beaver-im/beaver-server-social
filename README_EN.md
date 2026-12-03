@@ -6,7 +6,7 @@
 [![Go-Zero](https://img.shields.io/badge/Go--Zero-v1.7.4-green.svg)](https://github.com/zeromicro/go-zero)
 [![QQ Group](https://img.shields.io/badge/QQ-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-Single-process Go-Zero service (`social_api`) serving Circles and Moments across two isolated databases (`beaver_circle` and `beaver_moment`).
+Single-process Go-Zero service (`social_api`) serving Circles and Moments from one `beaver_social` database.
 
 Optional Value-Added Service: This repository is an independent, optional add-on under `beaver-server-package`. The core [beaver-server](https://github.com/beaver-im/beaver-server) is a self-contained IM closed loop—core IM works normally without deploying this service.
 
@@ -29,7 +29,7 @@ Optional Value-Added Service: This repository is an independent, optional add-on
 | Area | Technology | Notes |
 |------|------------|-------|
 | Language / Framework | Go 1.26.8 + Go-Zero v1.7.4 | Single-process `social_api` |
-| Storage | MySQL 8.0 (GORM) + Redis 6.0 | Dual isolated DBs in one process: `beaver_circle`, `beaver_moment` |
+| Storage | MySQL 8.0 (GORM) + Redis 6.0 | One shared DB in one process: `beaver_social` |
 | Async & Discovery | RocketMQ + ETCD 3.5 | Circle sync/events (VersionGen + MQ) and service discovery |
 | Cross-Repo Calls | HTTP S2S (`remote/server`) | Direct internal S2S calls to `beaver-server` |
 
@@ -37,17 +37,16 @@ Optional Value-Added Service: This repository is an independent, optional add-on
 
 | Service | Port | Databases | Route Prefix | Notes |
 |---------|-----:|-----------|--------------|-------|
-| `social_api` | 22100 | `beaver_circle`, `beaver_moment` | `/beaver-social/api/social/<group>/v1/*` | Single process serving `circle` / `moment` / `post` / `comment` / `machine` |
+| `social_api` | 22100 | `beaver_social` | `/beaver-social/api/social/<group>/v1/*` | Single process serving `circle` / `moment` / `post` / `comment` / `machine` |
 
 ```text
 Clients (Flutter / Electron) / Admin Console
   └──► gateway_api :20800 ──► social_api :22100
-                                 ├──► DB       → MySQL (beaver_circle) + Redis + RocketMQ
-                                 ├──► MomentDB → MySQL (beaver_moment)
+                                 ├──► DB       → MySQL (beaver_social) + Redis + RocketMQ
                                  └──► remote/server (S2S HTTP) ──► beaver-server
 ```
 
-- **Dual-DB isolation**: `DB` connects to `beaver_circle`, `MomentDB` connects to `beaver_moment`; cross-DB joins or shared transactions are prohibited.
+- **Single-process, single DB**: `DB` connects to `beaver_social`; circle and moment ownership is distinguished by `circle_*` / `moment_*` table prefixes.
 - **Fail-closed startup**: missing `S2S.Secret`, `S2S.Clients`, or required `RemoteProxy.Beaver.Services` panics at startup.
 
 ## Project Structure
@@ -82,9 +81,9 @@ cd beaver-server-social
 go mod tidy
 ```
 
-### 1. Initialize Databases
+### 1. Initialize the Database
 
-Ensure MySQL is running (see `main.go` for local DSN), then run to initialize both `beaver_circle` and `beaver_moment`:
+Ensure MySQL is running (see `main.go` for local DSN), then run to initialize `beaver_social`:
 
 ```bash
 go run main.go -db
@@ -124,7 +123,7 @@ goctl api go -api social_api.api -dir . --home ../../../template
 | | beaver-web-oauth | [GitHub](https://github.com/beaver-im/beaver-web-oauth) | OAuth login portal |
 | Server Subrepos | beaver-server-social | [GitHub](https://github.com/beaver-im/beaver-server-social) | Circles & moments (this repo) |
 | | beaver-server-ai | [GitHub](https://github.com/beaver-im/beaver-server-ai) | AI Agent service (Python) |
-| | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | Admin APIs (`backend_admin`) |
+| | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | Admin APIs (`admin_api`) |
 | | beaver-server-call | [GitHub](https://github.com/beaver-im/beaver-server-call) | Audio/video call service (LiveKit) |
 | | beaver-server-observability | [GitHub](https://github.com/beaver-im/beaver-server-observability) | Logging & observability service |
 | | beaver-server-online | [GitHub](https://github.com/beaver-im/beaver-server-online) | Online docs (HTTP + Yjs WS) |

@@ -15,13 +15,15 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package comment
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
+	"github.com/beaver-im/beaver-server-social/remote/notification"
+	notificationtype "github.com/beaver-im/beaver-server-social/types/remote/notification"
 	"context"
 	"encoding/json"
 	"errors"
@@ -34,8 +36,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 
 	"github.com/google/uuid"
 
@@ -71,7 +71,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 	// - replyToCommentId 指向具体被回复的评论（可为顶层或子评论）
 	var targetComment social_models.MomentCommentModel
 	if replyToCommentId != "" {
-		if err := l.svcCtx.MomentDB.Where("comment_id = ? AND is_deleted = false", replyToCommentId).
+		if err := l.svcCtx.DB.Where("comment_id = ? AND is_deleted = false", replyToCommentId).
 			First(&targetComment).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return nil, errors.New("reply comment not found")
@@ -89,7 +89,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 		}
 	} else if parentId != "" {
 		// 直接指定 parentId，要求它必须是顶层，防止出现第三层
-		if err := l.svcCtx.MomentDB.Where("comment_id = ? AND is_deleted = false", parentId).
+		if err := l.svcCtx.DB.Where("comment_id = ? AND is_deleted = false", parentId).
 			First(&targetComment).Error; err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				return nil, errors.New("parent comment not found")
@@ -115,13 +115,13 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 		ReplyToCommentID: replyToCommentId,
 	}
 
-	if err := l.svcCtx.MomentDB.Create(&comment).Error; err != nil {
+	if err := l.svcCtx.DB.Create(&comment).Error; err != nil {
 		return nil, err
 	}
 
 	// 查询动态作者
 	var moment social_models.MomentModel
-	if err := l.svcCtx.MomentDB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
+	if err := l.svcCtx.DB.Where("moment_id = ? AND is_deleted = false", req.MomentID).
 		First(&moment).Error; err != nil {
 		return nil, errors.New("moment not found")
 	}
@@ -135,7 +135,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 	}
 
 	if len(userIdList) > 0 {
-		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
+		userResp, err := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{
 			UserIDList: userIdList,
 		})
 		if err == nil && userResp.UserInfo != nil {
@@ -176,7 +176,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 
 		// 通知动态作者（评论）
 		if moment.UserID != "" && moment.UserID != req.UserID {
-			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
+			_, err := notification.PushEvent(l.ctx, nil, &notificationtype.PushEventReq{
 				EventType:   notifyconst.EventTypeMomentComment,
 				Category:    notifyconst.CategoryMoment,
 				FromUserID:  req.UserID,
@@ -193,7 +193,7 @@ func (l *CreateMomentCommentLogic) CreateMomentComment(req *types.CreateMomentCo
 
 		// 通知被回复的评论作者（回复）
 		if targetComment.UserID != "" && targetComment.UserID != req.UserID && targetComment.UserID != moment.UserID {
-			_, err := server.PushEvent(l.ctx, nil, &servertype.PushEventReq{
+			_, err := notification.PushEvent(l.ctx, nil, &notificationtype.PushEventReq{
 				EventType:   notifyconst.EventTypeMomentCommentReply,
 				Category:    notifyconst.CategoryMoment,
 				FromUserID:  req.UserID,

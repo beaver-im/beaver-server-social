@@ -15,13 +15,13 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package comment
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
 	"context"
 
 	beaverlog "github.com/beaver-im/beaver-server-social/utils/beaverlog"
@@ -29,8 +29,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 type GetCommentListLogic struct {
@@ -113,7 +111,7 @@ func (l *GetCommentListLogic) GetCommentList(req *types.GetCommentListReq) (resp
 	for id := range userIDSet {
 		userIDs = append(userIDs, id)
 	}
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: userIDs})
+	userResp, _ := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{UserIDList: userIDs})
 
 	buildItem := func(c social_models.CircleCommentModel, childCount int64, children []types.GetCommentListItem) types.GetCommentListItem {
 		item := types.GetCommentListItem{

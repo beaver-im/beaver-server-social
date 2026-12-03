@@ -15,13 +15,13 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package circle
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/message"
+	messagetype "github.com/beaver-im/beaver-server-social/types/remote/message"
 	"context"
 	"fmt"
 
@@ -34,8 +34,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 type InviteCircleMembersLogic struct {
@@ -103,7 +101,7 @@ func (l *InviteCircleMembersLogic) InviteCircleMembers(req *types.InviteCircleMe
 	conversationID := fmt.Sprintf("circle_%s", req.CircleID)
 	go func() {
 		ctx := context.Background()
-		server.InitializeConversation(ctx, nil, &servertype.InitializeConversationReq{
+		message.InitializeConversation(ctx, nil, &messagetype.InitializeConversationReq{
 			ConversationID: conversationID,
 			Type:           3,
 			UserIDs:        addedUserIds,

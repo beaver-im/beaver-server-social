@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package feed
@@ -50,12 +48,12 @@ func NewDeleteMomentLogic(ctx context.Context, svcCtx *svc.ServiceContext) *Dele
 func (l *DeleteMomentLogic) DeleteMoment(req *types.DeleteMomentReq) (resp *types.DeleteMomentRes, err error) {
 	// 检查动态是否存在以及用户是否有权限删除该动态
 	var moment social_models.MomentModel
-	if err := l.svcCtx.MomentDB.Where("id = ? AND user_id = ?", req.MomentID, req.UserID).First(&moment).Error; err != nil {
+	if err := l.svcCtx.DB.Where("id = ? AND user_id = ?", req.MomentID, req.UserID).First(&moment).Error; err != nil {
 		return nil, fmt.Errorf("删除失败")
 	}
 
 	// 将 is_deleted 标记为 true
-	if err := l.svcCtx.MomentDB.Model(&moment).Update("is_deleted", true).Error; err != nil {
+	if err := l.svcCtx.DB.Model(&moment).Update("is_deleted", true).Error; err != nil {
 		return nil, fmt.Errorf("failed to delete moment: %v", err)
 	}
 

@@ -15,13 +15,13 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package comment
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
 	"context"
 	"fmt"
 
@@ -31,8 +31,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 
 	"github.com/google/uuid"
 )
@@ -88,7 +86,7 @@ func (l *CreateCommentLogic) CreateComment(req *types.CreateCommentReq) (resp *t
 	if replyToUserID != "" {
 		queryIDs = append(queryIDs, replyToUserID)
 	}
-	userResp, _ := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{UserIDList: queryIDs})
+	userResp, _ := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{UserIDList: queryIDs})
 	if userResp != nil {
 		if info := userResp.UserInfo[req.UserID]; info != nil {
 			userName = info.NickName

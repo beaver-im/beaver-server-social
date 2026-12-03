@@ -8,7 +8,7 @@
 [![Go-Zero](https://img.shields.io/badge/Go--Zero-v1.7.4-green.svg)](https://github.com/zeromicro/go-zero)
 [![QQ群](https://img.shields.io/badge/QQ群-1013328597%2B-blue.svg)](https://qm.qq.com/q/82rbf7QBzO)
 
-单进程 `social_api` 承载圈子（Circle）与朋友圈动态（Moment），按域物理分库（`beaver_circle` / `beaver_moment`），为移动端与桌面端提供完整的社交内容与同步能力。
+单进程 `social_api` 承载圈子（Circle）与朋友圈动态（Moment），共用一个 `beaver_social` 数据库，为移动端与桌面端提供完整的社交内容与同步能力。
 
 独立可选增值服务：本仓属于 `beaver-server-package` 下的可选扩展服务；核心仓 [beaver-server](https://github.com/beaver-im/beaver-server) 自身即可形成完整 IM 闭环，未部署本服务时核心 IM 仍可正常使用。
 
@@ -29,7 +29,7 @@
 | 类别 | 技术 | 说明 |
 |------|------|------|
 | 语言 / 框架 | Go 1.26.8 + Go-Zero v1.7.4 | 单进程 `social_api` |
-| 数据存储 | MySQL 8.0（GORM）+ Redis 6.0 | 单进程按域隔离双库：`beaver_circle`、`beaver_moment` |
+| 数据存储 | MySQL 8.0（GORM）+ Redis 6.0 | 单进程共用单库：`beaver_social` |
 | 异步与发现 | RocketMQ + ETCD 3.5 | 圈子同步与事件通知（VersionGen + MQ）、服务发现 |
 | 跨仓通信 | HTTP S2S（`remote/server`） | 直连 A 主体内网地址 |
 
@@ -37,17 +37,16 @@
 
 | 服务 | 端口 | 数据库 | 路由前缀 | 说明 |
 |------|-----:|--------|----------|------|
-| `social_api` | 22100 | `beaver_circle`、`beaver_moment` | `/beaver-social/api/social/<group>/v1/*` | 单进程承载 `circle` / `moment` / `post` / `comment` / `machine` |
+| `social_api` | 22100 | `beaver_social` | `/beaver-social/api/social/<group>/v1/*` | 单进程承载 `circle` / `moment` / `post` / `comment` / `machine` |
 
 ```text
 客户端 (Flutter / Electron) / 管理端
   └──► gateway_api :20800 ──► social_api :22100
-                                 ├──► DB       → MySQL (beaver_circle) + Redis + RocketMQ
-                                 ├──► MomentDB → MySQL (beaver_moment)
+                                 ├──► DB       → MySQL (beaver_social) + Redis + RocketMQ
                                  └──► remote/server (S2S HTTP) ──► beaver-server
 ```
 
-- **单进程按域双库**：`DB` 连 `beaver_circle`，`MomentDB` 连 `beaver_moment`；禁止跨库 SQL/JOIN 或把两个连接放进同一 GORM 事务。
+- **单进程单库**：`DB` 连 `beaver_social`；圈子与动态按 `circle_*` / `moment_*` 表前缀区分归属。
 - **构造期 fail-closed**：`S2S.Secret`、`S2S.Clients` 或 `RemoteProxy.Beaver.Services` 缺失时直接 panic。
 
 ## 项目结构
@@ -82,9 +81,9 @@ cd beaver-server-social
 go mod tidy
 ```
 
-### 1. 初始化双库与表结构
+### 1. 初始化单库与表结构
 
-需先准备好 MySQL（默认连接见 `main.go`），执行后会初始化 `beaver_circle` 与 `beaver_moment` 两套库表：
+需先准备好 MySQL（默认连接见 `main.go`），执行后会初始化 `beaver_social` 一个库的全部社交表：
 
 ```bash
 go run main.go -db
@@ -124,7 +123,7 @@ goctl api go -api social_api.api -dir . --home ../../../template
 | | beaver-web-oauth | [GitHub](https://github.com/beaver-im/beaver-web-oauth) | OAuth 授权登录 |
 | 服务端子包 | beaver-server-social | [GitHub](https://github.com/beaver-im/beaver-server-social) | 圈子与动态服务（本仓库） |
 | | beaver-server-ai | [GitHub](https://github.com/beaver-im/beaver-server-ai) | AI Agent 服务（Python） |
-| | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | 后台管理接口 `backend_admin` |
+| | beaver-server-backend | [GitHub](https://github.com/beaver-im/beaver-server-backend) | 后台管理接口 `admin_api` |
 | | beaver-server-call | [GitHub](https://github.com/beaver-im/beaver-server-call) | 音视频通话服务（LiveKit） |
 | | beaver-server-observability | [GitHub](https://github.com/beaver-im/beaver-server-observability) | 日志与可观测性服务 |
 | | beaver-server-online | [GitHub](https://github.com/beaver-im/beaver-server-online) | 在线文档服务（HTTP + Yjs WS） |

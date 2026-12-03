@@ -15,8 +15,6 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package config
@@ -27,17 +25,10 @@ import (
 	"github.com/zeromicro/go-zero/rest"
 )
 
-// Config social_api 单进程配置：按域分库，circle 与 moment 各一个数据源。
+// Config social_api 单进程配置：circle 与 moment 共用一个 beaver_social 数据源。
 type Config struct {
 	rest.RestConf
-	Auth struct {
-		AccessSecret string
-		AccessExpire int
-	}
 	Mysql struct {
-		DataSource string
-	}
-	MomentMysql struct {
 		DataSource string
 	}
 	Redis struct {

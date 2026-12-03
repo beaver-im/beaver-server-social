@@ -2,7 +2,7 @@
 
 给人顺着读、给 AI 按任务查。适用仓库：`beaver-server-social`。
 
-**定位**：Go / go-zero 社交服务；单进程承载圈子与动态，按域使用两个独立数据库。最后核验：2026-11-25。
+**定位**：Go / go-zero 社交服务；单进程承载圈子与动态，共用一个 `beaver_social` 数据库。最后核验：2026-12-02。
 
 ## 结构标准
 
@@ -29,7 +29,7 @@
 ### 章与小节
 
 1. [架构与边界](01-architecture/README.md)
-   - [1.1 单进程、双库与启动链路](01-architecture/01-单进程双库与启动链路.md)
+   - [1.1 单进程、单库与启动链路](01-architecture/01-单进程单库与启动链路.md)
 2. [目录与规范](02-layout/README.md)
    - [2.1 仓根分层与改动落点](02-layout/01-仓根分层与改动落点.md)
 3. [契约与身份](03-contracts/README.md)
@@ -41,7 +41,7 @@
 5. [构建与运行](05-build/README.md)
    - [5.1 配置、部署与验证](05-build/01-配置部署与验证.md)
 6. [决策与文档维护](06-decisions/README.md)
-   - [ADR 0001 同进程按域分库](06-decisions/0001-同进程按域分库.md)
+   - [ADR 0001 社交域单库 beaver_social](06-decisions/0001-社交域单库.md)
    - [ADR 模板](06-decisions/template.md)
 
 ## 验证边界

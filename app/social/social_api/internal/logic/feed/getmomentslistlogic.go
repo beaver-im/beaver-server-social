@@ -15,13 +15,15 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package feed
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/account"
+	accounttype "github.com/beaver-im/beaver-server-social/types/remote/account"
+	"github.com/beaver-im/beaver-server-social/remote/relation"
+	relationtype "github.com/beaver-im/beaver-server-social/types/remote/relation"
 	"context"
 	"fmt"
 	"strings"
@@ -32,8 +34,6 @@ import (
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/types"
 	"github.com/beaver-im/beaver-server-social/app/social/social_models"
-	server "github.com/beaver-im/beaver-server-social/remote/server"
-	servertype "github.com/beaver-im/beaver-server-social/types/remote/server"
 )
 
 type GetMomentsListLogic struct {
@@ -60,7 +60,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 		}
 	}()
 	// 获取好友列表
-	friendResp, err := server.GetFriendIds(l.ctx, nil, &servertype.GetFriendIdsRequest{
+	friendResp, err := relation.GetFriendIds(l.ctx, nil, &relationtype.GetFriendIdsRequest{
 		UserID: req.UserID,
 	})
 	if err != nil {
@@ -84,7 +84,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	// 获取自己的动态和好友的动态
 	// 可见性过滤：自己的动态全部可见；好友的动态只看 visibility=0(所有人) 或 1(仅好友)
 	var moments []social_models.MomentModel
-	if err := l.svcCtx.MomentDB.Where(
+	if err := l.svcCtx.DB.Where(
 		"user_id IN (?) AND is_deleted = false AND (user_id = ? OR visibility IN (0, 1))",
 		friendIds, req.UserID,
 	).Order("created_at DESC").Offset(offset).Limit(limit).Find(&moments).Error; err != nil {
@@ -93,7 +93,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 
 	// 获取总数（同样过滤可见性）
 	var count int64
-	if err := l.svcCtx.MomentDB.Model(&social_models.MomentModel{}).
+	if err := l.svcCtx.DB.Model(&social_models.MomentModel{}).
 		Where("user_id IN (?) AND is_deleted = false AND (user_id = ? OR visibility IN (0, 1))",
 			friendIds, req.UserID).
 		Count(&count).Error; err != nil {
@@ -171,7 +171,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 			MomentID string
 			Count    int64
 		}
-		l.svcCtx.MomentDB.Model(&social_models.MomentCommentModel{}).
+		l.svcCtx.DB.Model(&social_models.MomentCommentModel{}).
 			Where("moment_id IN (?) AND is_deleted = false", momentIDs).
 			Select("moment_id, COUNT(*) as count").
 			Group("moment_id").
@@ -189,7 +189,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 			MomentID string
 			Count    int64
 		}
-		l.svcCtx.MomentDB.Model(&social_models.MomentLikeModel{}).
+		l.svcCtx.DB.Model(&social_models.MomentLikeModel{}).
 			Where("moment_id IN (?) AND is_deleted = false", momentIDs).
 			Select("moment_id, COUNT(*) as count").
 			Group("moment_id").
@@ -206,7 +206,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 		var liked []struct {
 			MomentID string
 		}
-		l.svcCtx.MomentDB.Model(&social_models.MomentLikeModel{}).
+		l.svcCtx.DB.Model(&social_models.MomentLikeModel{}).
 			Where("moment_id IN (?) AND user_id = ? AND is_deleted = false", momentIDs, req.UserID).
 			Select("moment_id").
 			Scan(&liked)
@@ -220,7 +220,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	if len(momentIDs) > 0 {
 		var allComments []social_models.MomentCommentModel
 		// 仅取顶层评论，直接查询所有相关的评论，然后按动态分组
-		l.svcCtx.MomentDB.Where("moment_id IN (?) AND is_deleted = false AND parent_id = ''", momentIDs).
+		l.svcCtx.DB.Where("moment_id IN (?) AND is_deleted = false AND parent_id = ''", momentIDs).
 			Order("moment_id, created_at DESC").
 			Find(&allComments)
 
@@ -239,7 +239,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	if len(momentIDs) > 0 {
 		var allLikes []social_models.MomentLikeModel
 		// 直接查询所有相关的点赞，然后按动态分组
-		l.svcCtx.MomentDB.Where("moment_id IN (?) AND is_deleted = false", momentIDs).
+		l.svcCtx.DB.Where("moment_id IN (?) AND is_deleted = false", momentIDs).
 			Order("moment_id, created_at DESC").
 			Find(&allLikes)
 
@@ -254,9 +254,9 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	}
 
 	// 批量获取用户信息
-	userInfoMap := make(map[string]*servertype.UserInfo)
+	userInfoMap := make(map[string]*accounttype.UserInfo)
 	if len(userIdList) > 0 {
-		userResp, err := server.UserListInfo(l.ctx, nil, &servertype.UserListInfoReq{
+		userResp, err := account.UserListInfo(l.ctx, nil, &accounttype.UserListInfoReq{
 			UserIDList: userIdList,
 		})
 		if err != nil {
@@ -310,7 +310,7 @@ func (l *GetMomentsListLogic) GetMomentsList(req *types.GetMomentsReq) (resp *ty
 	return resp, nil
 }
 
-func convertListComments(comments []social_models.MomentCommentModel, userInfoMap map[string]*servertype.UserInfo) []types.GetMomentsCommentInfo {
+func convertListComments(comments []social_models.MomentCommentModel, userInfoMap map[string]*accounttype.UserInfo) []types.GetMomentsCommentInfo {
 	var result []types.GetMomentsCommentInfo
 	for _, comment := range comments {
 		userName := ""
@@ -335,7 +335,7 @@ func convertListComments(comments []social_models.MomentCommentModel, userInfoMa
 	return result
 }
 
-func convertListLikes(likes []social_models.MomentLikeModel, userInfoMap map[string]*servertype.UserInfo) []types.GetMomentsLikeInfo {
+func convertListLikes(likes []social_models.MomentLikeModel, userInfoMap map[string]*accounttype.UserInfo) []types.GetMomentsLikeInfo {
 	var result []types.GetMomentsLikeInfo
 	for _, like := range likes {
 		userName := ""

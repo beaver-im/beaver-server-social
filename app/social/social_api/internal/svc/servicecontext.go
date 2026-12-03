@@ -15,13 +15,15 @@
  * Copyright (c) 2024-2026 Beaver IM Team. Licensed under the MIT License.
  * Do not remove, alter, or replace this copyright and license header.
  * Usage & commercial licensing: https://beaver-im.github.io/beaver-docs/community/license.html
- *
- * beaver-server-header-v1
  */
 
 package svc
 
 import (
+	"github.com/beaver-im/beaver-server-social/remote/notification"
+	"github.com/beaver-im/beaver-server-social/remote/relation"
+	"github.com/beaver-im/beaver-server-social/remote/message"
+	"github.com/beaver-im/beaver-server-social/remote/account"
 	"github.com/go-redis/redis"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/config"
 	appmiddleware "github.com/beaver-im/beaver-server-social/app/social/social_api/internal/middleware"
@@ -30,17 +32,15 @@ import (
 	"github.com/beaver-im/beaver-server-social/core/coreredis"
 	"github.com/beaver-im/beaver-server-social/core/corerocketmq"
 	versionPkg "github.com/beaver-im/beaver-server-social/core/version"
-	"github.com/beaver-im/beaver-server-social/remote/server"
 	"github.com/zeromicro/go-zero/rest"
 	"gorm.io/gorm"
 )
 
-// ServiceContext 一个进程同时承载 circle / moment 两个模块，按域分库各自持有连接。
+// ServiceContext 一个进程同时承载 circle / moment 两个模块，共用一个 beaver_social 连接。
 type ServiceContext struct {
-	Config   config.Config
-	DB       *gorm.DB // beaver_circle
-	MomentDB *gorm.DB // beaver_moment
-	Redis    *redis.Client
+	Config config.Config
+	DB     *gorm.DB // beaver_social
+	Redis  *redis.Client
 	// circle 模块专用：增量同步版本号生成器 + 消息队列。
 	VersionGen *versionPkg.VersionGenerator
 	RocketMQ   *corerocketmq.Client
@@ -49,8 +49,7 @@ type ServiceContext struct {
 }
 
 func NewServiceContext(c config.Config) *ServiceContext {
-	circleDB := coregorm.InitGorm(c.Mysql.DataSource)
-	momentDB := coregorm.InitGorm(c.MomentMysql.DataSource)
+	db := coregorm.InitGorm(c.Mysql.DataSource)
 	redisClient := coreredis.InitRedis(c.Redis.Addr, c.Redis.Password, c.Redis.Db)
 	mqClient := corerocketmq.InitRocketMQ(corerocketmq.Options{
 		Addr:      c.RocketMQ.Addr,
@@ -67,28 +66,29 @@ func NewServiceContext(c config.Config) *ServiceContext {
 	// 出站 S2S：Load 解析层级注册表并灌各域地址，remote 包 Init 只灌密钥。
 	commonconfig.Load(c.RemoteProxy)
 
-	// fail-closed：social 用到 A 主体四个域，解析后地址缺一就别启动（换票也走 account 域）。
-	// 在 Load 之后校验：出站地址由 Load 从 RemoteProxy 显式配置灌入。
+	// fail-closed：social 用到 A 主体四个域，解析后地址缺一就别启动（换票也走 account）。
 	beaverAddrs := []struct{ name, addr string }{
-		{"Account", commonconfig.BeaverAccountUrl},
-		{"Message", commonconfig.BeaverMessageUrl},
-		{"Relation", commonconfig.BeaverRelationUrl},
-		{"Notification", commonconfig.BeaverNotificationUrl},
+		{"account", commonconfig.BeaverAccountUrl},
+		{"message", commonconfig.BeaverMessageUrl},
+		{"relation", commonconfig.BeaverRelationUrl},
+		{"notification", commonconfig.BeaverNotificationUrl},
 	}
 	for _, it := range beaverAddrs {
 		if it.addr == "" {
-			panic("social_api RemoteProxy.Beaver.Services." + it.name + " 未配置或未发现")
+			panic("social_api RemoteProxy." + it.name + " 未配置或未发现")
 		}
 	}
 
-	server.Init(c.Name, commonconfig.TeamSecret("beaver"))
+	account.Init(c.Name)
+	message.Init(c.Name)
+	relation.Init(c.Name)
+	notification.Init(c.Name)
 
 	return &ServiceContext{
 		Config:     c,
-		DB:         circleDB,
-		MomentDB:   momentDB,
+		DB:         db,
 		Redis:      redisClient,
-		VersionGen: versionPkg.NewVersionGenerator(redisClient, circleDB),
+		VersionGen: versionPkg.NewVersionGenerator(redisClient, db),
 		RocketMQ:   mqClient,
 		JwtS2s:     appmiddleware.NewJwtS2sMiddleware(c).Handle,
 	}
