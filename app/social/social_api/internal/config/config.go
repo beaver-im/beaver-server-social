@@ -28,10 +28,6 @@ import (
 // Config social_api 单进程配置：circle 与 moment 共用一个 beaver_social 数据源。
 type Config struct {
 	rest.RestConf
-	Auth struct {
-		AccessSecret string
-		AccessExpire int
-	}
 	Mysql struct {
 		DataSource string
 	}
