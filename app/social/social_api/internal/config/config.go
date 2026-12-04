@@ -36,7 +36,7 @@ type Config struct {
 		Password string
 		Db       int
 	}
-	Etcd     string
+	Etcd     commonconfig.EtcdConf
 	Domain   string
 	RocketMQ struct {
 		Addr      string

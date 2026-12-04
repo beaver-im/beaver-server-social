@@ -11,7 +11,11 @@ Log:
   Encoding: json
   TimeFormat: 2006-01-02T15:04:05
   Stat: false
-Etcd: 127.0.0.1:2379
+Etcd:
+  Hosts:
+  - 127.0.0.1:2379
+  User: beaver
+  Pass: 'beaver123456'
 Domain: http://192.168.3.4:20800
 # RemoteProxy 按服务扁平登记：每个对端各自一把 ClientSecret（issuer-caller）。
 RemoteProxy:

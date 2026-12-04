@@ -20,13 +20,13 @@
 package main
 
 import (
-	"github.com/beaver-im/beaver-server-social/common/etcd"
-	"github.com/beaver-im/beaver-server-social/utils/beaverlog"
 	"flag"
 	"fmt"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/config"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/handler"
 	"github.com/beaver-im/beaver-server-social/app/social/social_api/internal/svc"
+	"github.com/beaver-im/beaver-server-social/common/etcd"
+	"github.com/beaver-im/beaver-server-social/utils/beaverlog"
 	"github.com/zeromicro/go-zero/core/conf"
 	"github.com/zeromicro/go-zero/rest"
 )
@@ -46,7 +46,7 @@ func main() {
 	ctx := svc.NewServiceContext(c)
 	handler.RegisterHandlers(server, ctx)
 
-	etcd.DeliveryAddress(c.Etcd, c.Name, fmt.Sprintf("%s:%d", c.Host, c.Port))
+	etcd.DeliveryAddress(c.Etcd.Addrs(), c.Etcd.User, c.Etcd.Pass, c.Name, fmt.Sprintf("%s:%d", c.Host, c.Port))
 
 	fmt.Printf("Starting server at %s:%d...\n", c.Host, c.Port)
 	server.Start()
