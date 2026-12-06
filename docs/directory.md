@@ -15,7 +15,7 @@
 | `app/social/social_api/internal/svc/servicecontext.go` | 单库连接、Redis、MQ、VersionGen、remote | 唯一 DB 装配点 |
 | `app/social/social_api/etc/social.yaml` | 本地配置 | 含一个 Mysql DataSource（`beaver_social`） |
 | `app/social/social_models/` | 圈子与动态模型 | 按 `circle_*` / `moment_*` 前缀区分归属 |
-| `remote/server/`、`types/remote/server/` | A 主体 S2S 出站 | 不引用他仓 model |
+| `remote/<服务短名>/`、`types/remote/<服务短名>/` | A 主体 S2S 出站（account / relation / message / notification） | 不引用他仓 model |
 | `commonconfig/` | 出站注册表 | Beaver 为 gateway 唯一入口 |
 | `core/version/` | circle 增量版本生成 | 绑定 Redis 与同一个 `DB` |
 | `template/` | goctl 模板 | 从服务目录用 `../../../template` |

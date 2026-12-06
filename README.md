@@ -31,7 +31,7 @@
 | 语言 / 框架 | Go 1.26.8 + Go-Zero v1.7.4 | 单进程 `social_api` |
 | 数据存储 | MySQL 8.0（GORM）+ Redis 6.0 | 单进程共用单库：`beaver_social` |
 | 异步与发现 | RocketMQ + ETCD 3.5 | 圈子同步与事件通知（VersionGen + MQ）、服务发现 |
-| 跨仓通信 | HTTP S2S（`remote/server`） | 直连 A 主体内网地址 |
+| 跨仓通信 | HTTP S2S（`remote/<服务短名>`） | 直连 A 主体内网地址 |
 
 ## 服务架构与边界
 
@@ -43,7 +43,7 @@
 客户端 (Flutter / Electron) / 管理端
   └──► gateway_api :20800 ──► social_api :22100
                                  ├──► DB       → MySQL (beaver_social) + Redis + RocketMQ
-                                 └──► remote/server (S2S HTTP) ──► beaver-server
+                                 └──► remote/* (S2S HTTP) ──► beaver-server
 ```
 
 - **单进程单库**：`DB` 连 `beaver_social`；圈子与动态按 `circle_*` / `moment_*` 表前缀区分归属。
