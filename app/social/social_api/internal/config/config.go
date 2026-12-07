@@ -36,9 +36,8 @@ type Config struct {
 		Password string
 		Db       int
 	}
-	Etcd          commonconfig.EtcdConf
-	AdvertiseHost string // 注册到 etcd 的广播地址；留空时读 POD_IP，再退回监听 host
-	Domain        string
+	Etcd   commonconfig.EtcdConf
+	Domain string
 	RocketMQ      struct {
 		Addr      string
 		AccessKey string `json:",optional"`

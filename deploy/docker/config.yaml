@@ -16,10 +16,10 @@ rules:
       old: "- 127.0.0.1:2379"
       new: "REPLACE_ME_ETCD_01"
     - name: Etcd 用户名
-      old: "User: beaver"
+      old: "User: root"
       new: "REPLACE_ME_ETCD_02"
     - name: Etcd 密码
-      old: "Pass: 'beaver123456'"
+      old: "Pass: 'root123456'"
       new: "REPLACE_ME_ETCD_03"
     - name: API 监听 + 注册地址（填本机 WireGuard IP）
       old: "Host: 0.0.0.0"

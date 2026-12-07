@@ -14,7 +14,7 @@
 #     social/   ← 服务目录（社交服务，22100）
 #     config.yaml          ← 规则文件原样副本（old=当前值 / new=目标值）
 #
-# 用法：./config.sh [--config <file>]  （默认读 config.yaml 模板；生产用 --config config_prod.yaml）
+# 用法：./config.sh  --config config_prod.yaml
 
 set -euo pipefail
 
