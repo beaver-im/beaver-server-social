@@ -22,7 +22,7 @@ assert_version_not_published() {
     echo "✅ 版本 $VERSION 尚未发布，开始构建"
 }
 
-# assert_version_not_published
+assert_version_not_published
 
 # 模块列表（与 app/、deploy/docker/、Dockerfile 保持一致）
 modules=(
