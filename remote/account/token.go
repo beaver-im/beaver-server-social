@@ -24,24 +24,21 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/beaver-im/beaver-server-social/commonconfig"
 	remotetype "github.com/beaver-im/beaver-server-social/types/remote"
 	"github.com/beaver-im/beaver-server-social/utils/ajax"
 )
 
 func GetToken(ctx context.Context, baseURL, clientID, clientSecret string) (string, int, error) {
-	body := map[string]string{
-		"grant_type":    commonconfig.AuthClientCredentials,
-		"client_id":     clientID,
-		"client_secret": clientSecret,
-	}
 	path := "/beaver/api/account/auth_public/v1/issue"
-	out, err := ajax.Post[remotetype.TokenResponse](ctx, baseURL, path, nil, body)
+	out, err := ajax.Post[remotetype.TokenResponse](ctx, baseURL, path, nil, remotetype.TokenRequest{
+		ClientID:     clientID,
+		ClientSecret: clientSecret,
+	})
 	if err != nil {
 		return "", 0, fmt.Errorf("秘钥签发失败(account): %w", err)
 	}
 	if out.AccessToken == "" {
-		return "", 0, errors.New("秘钥签发响应缺少 access_token")
+		return "", 0, errors.New("秘钥签发响应缺少 accessToken")
 	}
 	return out.AccessToken, out.ExpiresIn, nil
 }

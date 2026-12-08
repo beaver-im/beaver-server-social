@@ -36,9 +36,9 @@ type Config struct {
 		Password string
 		Db       int
 	}
-	Etcd     string
-	Domain   string
-	RocketMQ struct {
+	Etcd   commonconfig.EtcdConf
+	Domain string
+	RocketMQ      struct {
 		Addr      string
 		AccessKey string `json:",optional"`
 		SecretKey string `json:",optional"`

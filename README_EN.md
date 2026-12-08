@@ -31,7 +31,7 @@ Optional Value-Added Service: This repository is an independent, optional add-on
 | Language / Framework | Go 1.26.8 + Go-Zero v1.7.4 | Single-process `social_api` |
 | Storage | MySQL 8.0 (GORM) + Redis 6.0 | One shared DB in one process: `beaver_social` |
 | Async & Discovery | RocketMQ + ETCD 3.5 | Circle sync/events (VersionGen + MQ) and service discovery |
-| Cross-Repo Calls | HTTP S2S (`remote/server`) | Direct internal S2S calls to `beaver-server` |
+| Cross-Repo Calls | HTTP S2S (`remote/<service>`) | Direct internal S2S calls to `beaver-server` |
 
 ## Architecture & Service Boundary
 
@@ -43,7 +43,7 @@ Optional Value-Added Service: This repository is an independent, optional add-on
 Clients (Flutter / Electron) / Admin Console
   └──► gateway_api :20800 ──► social_api :22100
                                  ├──► DB       → MySQL (beaver_social) + Redis + RocketMQ
-                                 └──► remote/server (S2S HTTP) ──► beaver-server
+                                 └──► remote/* (S2S HTTP) ──► beaver-server
 ```
 
 - **Single-process, single DB**: `DB` connects to `beaver_social`; circle and moment ownership is distinguished by `circle_*` / `moment_*` table prefixes.
@@ -64,7 +64,7 @@ beaver-server-social/
 ├── types/                     # Outbound request/response DTOs
 ├── utils/                     # Logging (beaverlog), JWT, S2S helpers
 ├── template/                  # Custom goctl templates
-├── deploy/                    # Dockerfile, Compose, and deploy scripts
+├── deploy/                    # docker/ (compose kit) and k8s/ (manifests)
 ├── build/                     # Build and local start scripts
 ├── docs/                      # Engineering handbook (Chinese)
 ├── scripts/                   # Handbook validation scripts
