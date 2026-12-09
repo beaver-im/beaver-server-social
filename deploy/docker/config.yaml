@@ -90,7 +90,7 @@ rules:
         key: SOCIAL_SERVER
         old: "beaver-s2s-social-datasync-d336db23e7bc49b5a89f4c587384cd16"
         new: "REPLACE_ME_S2S_CORE_02"
-      - name: social 签发给 backend（S2S.Clients.admin_api）
+      - name: social 签发给 backend（S2S.Clients.admin）
         key: SOCIAL_BACKEND
         old: "beaver-s2s-social-admin-2f6a9c3d8e1b4705a9c2e7d3f6b85140"
         new: "REPLACE_ME_S2S_CORE_03"

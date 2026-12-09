@@ -59,7 +59,7 @@ data:
     S2S:
       Secret: ${S2S_SOCIAL_INBOUND}
       Clients:
-        admin_api:
+        admin:
           ClientSecret: ${S2S_SOCIAL_ADMIN}
         datasync:
           ClientSecret: ${S2S_SOCIAL_DATASYNC}
